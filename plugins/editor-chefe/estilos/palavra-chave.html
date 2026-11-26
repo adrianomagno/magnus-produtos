@@ -57,22 +57,26 @@
           const t = el.appendChild(novo("span", "txt", `chave-${n + 1}-txt`, p.txt.replace(/[.,;:!?]+$/, "")));
           if (t.offsetWidth > LARGURA) el.style.fontSize = Math.floor((210 * LARGURA) / t.offsetWidth) + "px";
           const limite = prox ? prox.ini : TOTAL;
-          let sai = Math.min(limite, Math.max(p.fim + 0.9, p.ini + 0.6));
+          let sai = Math.min(limite, Math.max(p.fim + 1, p.ini + 1.3)); // hold: parada pelo menos 1 s depois de assentar, se a fala deixar
+          // palavra dita durante o gancho de capa (escondida por ele): sai antes de a capa abrir, para não aparecer pela metade por trás dela
+          if (D.capa && p.ini < D.capa.fim - 0.25) sai = Math.min(sai, Math.max(p.ini + 0.3, D.capa.fim - 0.3));
           if (STOMP) {
             if (prox && K[n + 1] === KA) sai = Math.max(p.ini + 0.3, Math.min(sai, prox.ini - 0.25)); // vazio antes do ápice
             tl.set(el, { opacity: 1 }, p.ini);
             if (apice) {
               tl.fromTo(t, { scale: 1.18 }, { scale: 1, duration: 0.14, ease: "power3.out" }, p.ini);
-              tl.set("#clarao", { opacity: 0.35 }, p.ini).to("#clarao", { opacity: 0, duration: 0.15, ease: "none" }, p.ini);
+              tl.set("#clarao", { opacity: 0.35 }, p.ini).to("#clarao", { opacity: 0, duration: 0.27, ease: "power2.out" }, p.ini); // o clarão bate na palavra (corte de propósito) e desce em 8 quadros
               tl.set("#veu", { backgroundColor: DESTAQUE }, p.ini).set("#veu", { backgroundColor: ESCURO }, sai);
               tl.set("#enquadramento", { scale: 1.05 }, p.ini).to("#enquadramento", { scale: 1, duration: 0.3, ease: "power2.out" }, p.ini);
-            } else tl.fromTo(t, { scale: 1 }, { scale: 1.08, duration: sai - p.ini, ease: "none" }, p.ini);
+            } else tl.fromTo(t, { scale: 1 }, { scale: 1.08, duration: sai - p.ini, ease: "power1.out" }, p.ini);
             tl.set(el, { opacity: 0, display: "none" }, sai); // display none: sem ele, a gravação rápida da HyperFrames (900 quadros ou mais) mostrava a palavra que animou y ou scale com a pintura velha
             tl.set("#veu", { opacity: apice ? 0.9 : 0.42 }, p.ini);
             if (!prox || prox.ini - sai > 0.4) tl.set("#veu", { opacity: 0 }, sai);
           } else {
             const entra = Math.min(0.24, (sai - p.ini) / 2), sai0 = Math.max(sai - 0.18, p.ini + entra);
-            tl.fromTo(el, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: entra, ease: "expo.out" }, p.ini);
+            // o ápice é a entrada principal: antecipação e overshoot (EC.destacar); as outras, a entrada curta de sempre
+            if (apice) EC.destacar(tl, el, p.ini, { y: 48 });
+            else tl.fromTo(el, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: entra, ease: "expo.out" }, p.ini);
             tl.to(el, { opacity: 0, duration: sai - sai0, ease: "power2.in" }, sai0);
           }
         });

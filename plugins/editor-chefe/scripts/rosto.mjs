@@ -21,7 +21,7 @@ export const JANELA = {
   "legenda-viva": [1080, 1920], "palavra-chave": [1080, 1920], "corte-seco-zoom": [1080, 1920], "caixinha-pergunta": [1080, 1920],
   "destaques-tipograficos": [1080, 1920],
   "painel-escuro": [984, 600], "editorial-claro": [960, 540],
-  "painel-escuro-dividido": [1080, 1152], "editorial-claro-dividido": [1080, 1152], "motion-dividido": [1080, 1152], papelaria: [1080, 1152],
+  "painel-escuro-dividido": [1080, 1152], "editorial-claro-dividido": [1080, 1152], "motion-dividido": [1080, 1152], papelaria: [1080, 1152], "caso-de-cliente": [1080, 1152], "cena-ilustrada": [1080, 1152],
 };
 // Área útil de cada janela, em px da janela: [de, até] na altura, sem o cabeçalho do Instagram (220 px) e acima da legenda,
 // da palavra na emenda e dos botões (1500 px no quadro). Os olhos vão para o terço de cima dela. Terceiro número: o queixo
@@ -31,7 +31,7 @@ const CHEIA = [220, 1500], DIVIDIDO = [0, 1500 - 768];
 export const AREA = {
   "legenda-viva": CHEIA, "palavra-chave": CHEIA, "corte-seco-zoom": CHEIA, "destaques-tipograficos": CHEIA, "caixinha-pergunta": [220, 1500, 1010],
   "painel-escuro": [0, 1262 - 790], "editorial-claro": [0, 540],
-  "painel-escuro-dividido": DIVIDIDO, "motion-dividido": DIVIDIDO, papelaria: DIVIDIDO, "editorial-claro-dividido": [80, 1500 - 768],
+  "painel-escuro-dividido": DIVIDIDO, "motion-dividido": DIVIDIDO, papelaria: DIVIDIDO, "caso-de-cliente": DIVIDIDO, "cena-ilustrada": DIVIDIDO, "editorial-claro-dividido": [80, 1500 - 768],
 };
 // Ampliação máxima do reenquadramento: além dela a imagem perde nitidez. Folga dos olhos em volta do alvo, em px da janela.
 export const ZOOM_ENQ = 1.3, FOLGA_OLHOS = 20;

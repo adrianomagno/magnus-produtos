@@ -55,7 +55,7 @@
   // Estilos com cartões ("cartoes" no escolhas.json): o Painel escuro, o Editorial claro, os três de tela dividida e a
   // Papelaria. No Motion dividido, cada cartão é uma ideia com uma animação da biblioteca; na Papelaria, um cartão de papel
   // com o título em letra de mão e, se tiver, a lista que ganha o check ou o risco item por item.
-  const COM_CARTOES = ["painel-escuro", "editorial-claro", "painel-escuro-dividido", "editorial-claro-dividido", "motion-dividido", "papelaria"];
+  const COM_CARTOES = ["painel-escuro", "editorial-claro", "painel-escuro-dividido", "editorial-claro-dividido", "motion-dividido", "papelaria", "caso-de-cliente"];
 
   // Motion dividido: instante (na edição) em que cada item da animação entra. O primeiro entra junto com o título da
   // ideia (ini + ENTRA_TITULO, o mesmo instante do título no molde), mesmo antes de ser dito; os seguintes, quando a fala
@@ -176,8 +176,18 @@
         const ini = naEdicao(c.de, "ini", trechos, total), fim = d.cartoes[i + 1] ? naEdicao(d.cartoes[i + 1].de, "ini", trechos, total) : total;
         if (!c.auto) ev.push({ t: ini, f: "cartao" }); // o cartão automático do estilo 8 (a fala literal) entra sem som
         if (estilo === "motion-dividido") batidas(pal, c.itens, ini, fim).slice(1).forEach((b) => ev.push({ t: b.t, f: "item" }));
-        if (estilo === "papelaria" && c.lista) batidas(pal, c.lista, ini, fim, { comTitulo: false, naUltima: true }).forEach((b) => ev.push({ t: b.t, f: "item" }));
+        if ((estilo === "papelaria" || estilo === "caso-de-cliente") && c.lista) batidas(pal, c.lista, ini, fim, { comTitulo: false, naUltima: true }).forEach((b) => ev.push({ t: b.t, f: "item" }));
       });
+    if (estilo === "cena-ilustrada") // whoosh na troca de cena (a primeira já está na tela), impacto no momento, clique nas batidas
+      d.cenas.forEach((c, i) => {
+        if (i) ev.push({ t: c.ini, f: "cartao" });
+        ev.push({ t: c.momento.t, f: "apice" });
+        c.batidas.forEach((b) => ev.push({ t: b.t, f: "item" }));
+      });
+    if (estilo === "caso-de-cliente") { // a identidade entra como cartão; a tarja, como frase
+      if (d.identidade) ev.push({ t: d.identidade.ini, f: "cartao" });
+      if (d.tarja) ev.push({ t: d.tarja.ini, f: "frase" });
+    }
     const todos = d.capa ? [...ev.filter((e) => e.t >= d.capa.fim), { t: SAIDA[d.capa.estilo], f: "capa" }] : ev;
     const fica = [], vez = {};
     todos.filter((e) => e.t < total).sort((x, y) => x.t - y.t).forEach((e) => {
@@ -342,7 +352,7 @@
       g.forEach((p, pi) => {
         const s = el.appendChild(novo("span", "p", `linha-${gi + 1}-p${pi + 1}`, p.txt));
         s.dataset.t = p.txt;
-        if (ENF.has(p.k)) tl.fromTo(s.appendChild(novo("span", "sublinha", `linha-${gi + 1}-p${pi + 1}-traco`)), { width: "0%" }, { width: "100%", duration: 0.25, ease: "power2.out" }, p.ini);
+        if (ENF.has(p.k)) tl.fromTo(s.appendChild(novo("span", "sublinha", `linha-${gi + 1}-p${pi + 1}-traco`)), { width: "0%" }, { width: "100%", duration: 0.33, ease: "power2.out" }, p.ini);
       });
       const prox = LINHAS[gi + 1], sai = Math.min(prox ? prox[0].ini : c.TOTAL, g[g.length - 1].fim + 0.6);
       tl.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: Math.min(0.07, (sai - g[0].ini) / 2), ease: "none" }, g[0].ini);
@@ -371,7 +381,31 @@
   // cartão (de ini - 0,5 s a fim). Palavra dita antes da entrada do título acende com ele (ini + entra); palavra que não
   // está na fala acende junto com a anterior (título que não é literal sai inteiro, como antes); nenhuma depois de
   // fim - 0,5 s, para ficar acesa antes da saída do cartão.
-  const RITMO = { apagada: 0.3, acende: 0.2, sobe: 12, marca: 0.4 };
+  const RITMO = { apagada: 0.3, acende: 0.2, sobe: 12, marca: 0.33, marcaDepois: 0.1 };
+
+  // Polimento de movimento (0.11.0, método "olho de artista"), contado em quadros de 30 qps (1 quadro = 0,033 s):
+  // entrada comum em ease-out, saída em ease-in mais curta que a entrada, mudança de lugar em ease-in-out e, só nas
+  // entradas importantes, overshoot de 10 a 12% (back.out de 1,7 a 1,9) assentando em 8 a 10 quadros.
+  const MOV = { pula: "back.out(1.7)", pulaForte: "back.out(1.9)", muda: "power2.inOut", sai: "power2.in" };
+  // Entrada principal de um bloco: no instante t (o da fala) a peça aparece e encolhe 8% em 4 quadros (antecipação),
+  // cresce até passar 12% em 6 quadros e assenta em 9 quadros; 0,63 s no total. y: de onde ela sobe (opcional).
+  // aparece: false para o elemento que já está na tela (só a escala muda). pico: o quanto passa (palavra no meio de uma
+  // frase usa 1,06 e encolhe 4%: com 12% ela encostava na palavra vizinha).
+  function destacar(tl, el, t, { y = 0, aparece = true, pico = 1.12, fundo = 0.92 } = {}) {
+    if (aparece) tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.13, ease: "power2.out" }, t);
+    if (y) tl.fromTo(el, { y }, { y: 0, duration: 0.33, ease: "power3.out" }, t);
+    tl.fromTo(el, { scale: 1 }, { scale: fundo, duration: 0.13, ease: "power2.inOut", immediateRender: false }, t);
+    tl.to(el, { scale: pico, duration: 0.2, ease: "power3.out" }, t + 0.13);
+    tl.to(el, { scale: 1, duration: 0.3, ease: "power2.inOut" }, t + 0.33);
+  }
+  // Escalonamento variado: os inícios de n itens que entram juntos, a partir de t, com cerca de 3 quadros entre um e
+  // outro (o passo, variando de 80 a 120% e nunca igual duas vezes seguidas) e 6 quadros a mais antes do item-chave.
+  const VARIA = [1, 0.8, 1.2, 0.9, 1.1];
+  function escalonar(n, t, { passo = 0.1, chave = -1 } = {}) {
+    const ts = [];
+    for (let k = 0, s = t; k < n; k++) { if (k) s += passo * VARIA[(k - 1) % VARIA.length] + (k === chave ? 0.2 : 0); ts.push(+s.toFixed(3)); }
+    return ts;
+  }
   // Cores do marca-texto (0.9.3 v2): a faixa é a cor de destaque, puxada para o fundo do cartão só o necessário para a
   // letra por cima passar de 4,5:1; a letra é o claro ou o escuro da marca, o que ler mais na faixa. Assim a faixa fica
   // forte (no creme, um dourado cheio com a letra escura; no escuro, um tom de destaque com a letra clara) e o hf check
@@ -536,8 +570,8 @@
       const w = ws[i];
       tl.fromTo(w.el, { opacity: RITMO.apagada, y: RITMO.sobe }, { opacity: 1, y: 0, duration: RITMO.acende, ease: "power2.out" }, t);
       if (!w.forte) return;
-      tl.fromTo(w.el, { backgroundSize: risco ? "0% 0.09em" : "0% 74%" }, { backgroundSize: risco ? "100% 0.09em" : "100% 74%", duration: RITMO.marca, ease: "power3.out" }, t + 0.05);
-      if (!risco) tl.set(w.el, { color: `rgb(${M.letra.join(",")})` }, t + 0.05); // a letra troca junto com a faixa, para ler por cima dela
+      tl.fromTo(w.el, { backgroundSize: risco ? "0% 0.09em" : "0% 74%" }, { backgroundSize: risco ? "100% 0.09em" : "100% 74%", duration: RITMO.marca, ease: "power2.out" }, t + RITMO.marcaDepois);
+      if (!risco) tl.set(w.el, { color: `rgb(${M.letra.join(",")})` }, t + RITMO.marcaDepois); // a letra troca junto com a faixa, para ler por cima dela
     });
     return ws;
   }
@@ -590,18 +624,18 @@
     // Saída de cada estilo, a partir de SAIDA[estilo]
     const s = SAIDA[c.estilo];
     if (c.estilo === "faixa") // a tarja recolhe para cima e o vídeo da capa sobe junto (as duas posições vêm de --capa-sai)
-      tl.fromTo(raiz, { "--capa-sai": 0 }, { "--capa-sai": 1, duration: 0.35, ease: "power3.out" }, s);
+      tl.fromTo(raiz, { "--capa-sai": 0 }, { "--capa-sai": 1, duration: 0.35, ease: MOV.muda }, s); // mudança de lugar
     if (c.estilo === "manchete") {
-      tl.fromTo(enq, { scale: 1 }, { scale: 1.04, duration: c.fim, ease: "none" }, 0);
-      tl.to([h1, veu], { opacity: 0, duration: 0.3, ease: "power2.out" }, s);
+      tl.fromTo(enq, { scale: 1 }, { scale: 1.04, duration: c.fim, ease: "sine.inOut" }, 0);
+      tl.to([h1, veu], { opacity: 0, duration: 0.27, ease: "power2.out" }, s); // sumiço em ease-out: em ease-in o texto da capa ficava visível por cima do estilo que entra
     }
     if (c.estilo === "editorial") {
-      tl.to([filete, l1], { y: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, s);
-      tl.to(l2, { y: -20, opacity: 0, duration: 0.3, ease: "power2.out" }, s + 0.08);
+      tl.to([filete, l1], { y: -20, opacity: 0, duration: 0.27, ease: "power2.out" }, s); // idem: ease-in deixava o gancho por cima do cartão
+      tl.to(l2, { y: -20, opacity: 0, duration: 0.27, ease: "power2.out" }, s + 0.1);
       tl.to(veu, { y: 420, duration: 0.4, ease: "power2.in" }, s);
     }
     // No fim, a camada inteira some (cobre a troca para os estilos em cartão e o zoom do corte seco)
-    tl.to(raiz, { opacity: 0, duration: 0.25, ease: "none" }, c.fim - 0.25);
+    tl.to(raiz, { opacity: 0, duration: 0.25, ease: "power1.in" }, c.fim - 0.25);
     // Enquanto a camada cobre a tela, o texto do estilo (filhos de #raiz com texto e sem vídeo) fica escondido e volta
     // quando ela começa a sumir: não muda o que se vê, e o hf check não acusa texto coberto pela capa.
     // Só acha o texto que já existe: chame EC.capa depois de montar o texto do estilo.
@@ -623,7 +657,7 @@
   }
 
   const api = { aproximar, naEdicao, mapear, marcar, agrupar, trocas, efeitos, SONS, contraste, legivel, mistura, coresMotion, coresPapelaria, semDestaques, iniciar, novo, capa, COM_CARTOES, batidas, ENTRA_TITULO, numero, escrever, legendaEmCaixa, ICONES, NEUTROS,
-    PECA, alturaPeca, coresPecas, coresLegenda, palavraPorVez, legendaCorrida, ritmo, fraseNaFala, RITMO, coresMarca, achar, cobrirFala, CARTAO_8, FRACAS };
+    PECA, alturaPeca, coresPecas, coresLegenda, palavraPorVez, legendaCorrida, ritmo, fraseNaFala, RITMO, MOV, destacar, escalonar, coresMarca, achar, cobrirFala, CARTAO_8, FRACAS };
   if (typeof module === "object" && module.exports) module.exports = api;
   else raiz.EditorChefe = api;
 })(this);

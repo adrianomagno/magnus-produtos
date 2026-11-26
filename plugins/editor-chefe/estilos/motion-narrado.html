@@ -63,7 +63,14 @@
 
       const sem = (s) => s.replace(/^["'“‘(]+|[.,;:!?…"'”’)]+$/g, ""); // a palavra sem a pontuação colada
       const caber = (e, larg, min) => { let s = parseFloat(getComputedStyle(e).fontSize); while (s > min && e.offsetWidth > larg) e.style.fontSize = (s -= 2) + "px"; };
-      const pulso = (el, t) => tl.to(el, { keyframes: [{ scale: 1.12, duration: 0.001, ease: "none" }, { scale: 1, duration: 0.35, ease: "expo.out" }] }, t);
+      // Pulso na palavra dita (o elemento já está na tela): encolhe 8% nos 4 quadros antes dela (antecipação), passa 12% e
+      // assenta em 9 quadros; antes, a escala pulava para 1,12 em um quadro
+      const pulso = (el, t) => {
+        const a = Math.max(0, t - 0.13);
+        tl.fromTo(el, { scale: 1 }, { scale: 0.92, duration: t - a || 0.01, ease: "power2.inOut", immediateRender: false }, a);
+        tl.to(el, { scale: 1.12, duration: 0.13, ease: "power3.out" }, t);
+        tl.to(el, { scale: 1, duration: 0.3, ease: "power2.inOut" }, t + 0.13);
+      };
       // Ícone da biblioteca do Editor Chefe (EC.ICONES, grade 64x64): traço na cor de destaque, detalhe ("~") mais apagado
       const NS = "http://www.w3.org/2000/svg";
       function icone(nome, id) {
@@ -93,8 +100,10 @@
             gsap.set(barra, barraEm);
             pulso(txt, c.t);
           } else {
-            ws.forEach((w, k) => tl.fromTo(w, { opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1, duration: 0.32, ease: "expo.out" }, P[c.de + k][1]));
-            tl.to(barra, { ...barraEm, duration: 0.32, ease: "expo.out" }, c.t);
+            // cada palavra bate no instante em que é dita, assentando com overshoot de 10%; o ápice é a entrada principal
+            ws.forEach((w, k) => tl.fromTo(w, { opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1, duration: 0.3, ease: EC.MOV.pula }, P[c.de + k][1]));
+            if (c.apice) EC.destacar(tl, txt, c.t, { aparece: false });
+            tl.to(barra, { ...barraEm, duration: 0.3, ease: "power3.out" }, c.t); // a barra abre junto com a palavra (em ease-in-out ela ficava atrás da palavra)
           }
           // Sai 0,25 s antes da seguinte bater; a barra vira um traço curto no meio, onde a próxima vai bater
           tl.to(el, { opacity: 0, duration: 0.2, ease: "power2.in" }, c.sai);
@@ -106,14 +115,15 @@
             ic = icone(c.icone, `icone-${i + 1}`);
             if (!i) { gsap.set(ic.el, { opacity: 1 }); gsap.set(ic.tracos, { attr: { "stroke-dashoffset": 0 } }); pulso(ic.el, c.t); }
             else {
-              tl.to(ic.el, { opacity: 1, duration: 0.12, ease: "none" }, c.t);
-              ic.tracos.forEach((p, k) => tl.to(p, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.inOut" }, c.t + 0.07 * k));
+              tl.to(ic.el, { opacity: 1, duration: 0.13, ease: "power2.out" }, c.t);
+              const ts = EC.escalonar(ic.tracos.length, c.t, { passo: 0.07 }); // traços com intervalo variado
+              ic.tracos.forEach((p, k) => tl.to(p, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.inOut" }, ts[k]));
             }
           }
           const prox = D.cenas[i + 1];
           if (ic && c.icone && (!prox || prox.icone !== c.icone)) {
             tl.to(ic.tracos, { attr: { "stroke-dashoffset": 1 }, duration: 0.2, ease: "power2.in" }, c.sai);
-            tl.to(ic.el, { opacity: 0, duration: 0.05, ease: "none" }, c.sai + 0.2);
+            tl.to(ic.el, { opacity: 0, duration: 0.07, ease: "power2.in" }, c.sai + 0.2);
             ic = null;
           }
         });
@@ -125,7 +135,8 @@
             if (k > g.de) txt.append(" ");
             const w = txt.appendChild(novo("span", "", `${id}-p${k - g.de + 1}`));
             const letras = [...P[k][0]].map((ch) => { const s = w.appendChild(novo("span", "", null, ch)); s.style.opacity = 0; return s; });
-            tl.to(letras, { opacity: 1, duration: 0.12, stagger: 0.025, ease: "none" }, P[k][1]);
+            // letra a letra no ritmo da palavra, com o intervalo variando (stagger fixo vira metralhadora)
+            EC.escalonar(letras.length, P[k][1], { passo: 0.025 }).forEach((t, n) => tl.to(letras[n], { opacity: 1, duration: 0.12, ease: "power1.out" }, t));
           }
           caber(txt, 940, 40);
           tl.to(el, { opacity: 0, duration: 0.15, ease: "power2.in" }, g.sai);
@@ -134,8 +145,8 @@
         // Fecho: a barra vira a linha entre o nome (ou o logo) e a assinatura
         const nome = document.getElementById("fecho-nome") ?? document.getElementById("fecho-logo"), ass = document.getElementById("fecho-assinatura");
         if (nome.id === "fecho-nome") caber(document.getElementById("fecho-nome-texto"), 940, 48);
-        tl.to(barra, { x: 460, y: 1010, width: 160, duration: 0.4, ease: "power3.inOut" }, D.fecho.t);
-        tl.fromTo(nome, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, D.fecho.t);
+        tl.to(barra, { x: 460, y: 1010, width: 160, duration: 0.4, ease: EC.MOV.muda }, D.fecho.t);
+        tl.fromTo(nome, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.4, ease: EC.MOV.pula }, D.fecho.t);
         if (ass) tl.fromTo(ass, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, D.fecho.assinatura);
         window.__timelines["editor-chefe"] = tl;
       }

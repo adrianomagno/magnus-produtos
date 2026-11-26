@@ -68,7 +68,9 @@
             if (i > x.de) frase.append(" ");
             const chave = i >= x.chave[0] && i <= x.chave[1], w = frase.appendChild(novo("span", chave ? "dw chave" : "dw", `${id}-p${i - x.de + 1}`, PAL[i].txt.replace(/[.,;:]+$/, "")));
             // cada palavra entra no instante em que é dita, subindo por dentro do cartão (recortado); a palavra-chave com um leve impulso
-            if (chave) tl.fromTo(w, { opacity: 0, y: 18, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2)" }, PAL[i].ini);
+            // a primeira palavra-chave é a entrada principal da frase: antecipação e overshoot (EC.destacar), no tempo dela
+            if (chave && i === x.chave[0]) EC.destacar(tl, w, PAL[i].ini, { y: 18, pico: 1.06, fundo: 0.96 });
+            else if (chave) tl.fromTo(w, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: EC.MOV.pula }, PAL[i].ini);
             else tl.fromTo(w, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, PAL[i].ini);
           }
           // Frase (com o cartão) maior que a faixa encolhe de 2 em 2 px até 56 px. O cartão tem flex: none: com overflow hidden,

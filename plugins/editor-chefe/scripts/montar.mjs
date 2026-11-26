@@ -40,7 +40,11 @@ const USA = {
   "motion-narrado": ["titulo", "corpo"],
   "destaques-tipograficos": ["titulo"],
   papelaria: ["titulo", "corpo"], // a legenda e a assinatura; a letra de mão dos cartões é a Caveat 700 (FONTE_FIXA)
+  "cena-ilustrada": ["titulo", "corpo"],
+  "caso-de-cliente": ["titulo", "corpo"],
 };
+// Estilos com a lista que ganha o check ou o risco item por item: a Papelaria e o Caso de cliente (mesmos limites do PAPEL)
+const LISTA = ["papelaria", "caso-de-cliente"];
 // Fonte fixa do estilo, que não é a da marca: a da caixinha (imita a do Instagram) e a letra de mão da Papelaria (Caveat,
 // licença SIL OFL 1.1, do Google Fonts, baixada pelo baixar-fonte.mjs para a pasta do vídeo, como as fontes da marca)
 const FONTE_FIXA = { "caixinha-pergunta": { familia: "Inter", peso: 700, oque: "a fonte da caixinha" }, papelaria: { familia: "Caveat", peso: 700, oque: "a letra de mão da Papelaria" } };
@@ -150,10 +154,13 @@ function pastaEfeitos() {
 // puxa a média para 97 a 110 e as pontas da legenda, no branco, ficam com 2,2 a 2,6:1 de contraste na borda; com o
 // reforço, 13:1. Terno escuro dá 123 a 129 (contorno normal); jaleco, 194 a 200.
 const FAIXA = { "legenda-viva": [1250, 1470, 70, 1010], "palavra-chave": [1220, 1520, 60, 1020], "corte-seco-zoom": [1270, 1470, 80, 1000], "caixinha-pergunta": [1250, 1500, 90, 990],
-  "painel-escuro": [1262, 1380, 78, 1002], "painel-escuro-dividido": [1500, 1650, 60, 1020], "motion-dividido": [1500, 1650, 60, 1020], papelaria: [1500, 1650, 60, 1020], "editorial-claro-dividido": [1500, 1650, 60, 1020] };
-const METADE = [0, 768, 1080, 1152], JANELA_FAIXA = { "painel-escuro": [48, 790, 984, 600], "painel-escuro-dividido": METADE, "motion-dividido": METADE, papelaria: METADE, "editorial-claro-dividido": METADE };
+  "painel-escuro": [1262, 1380, 78, 1002], "painel-escuro-dividido": [1500, 1650, 60, 1020], "motion-dividido": [1500, 1650, 60, 1020], papelaria: [1500, 1650, 60, 1020], "caso-de-cliente": [1500, 1650, 60, 1020], "cena-ilustrada": [1500, 1650, 60, 1020], "editorial-claro-dividido": [1500, 1650, 60, 1020] };
+const METADE = [0, 768, 1080, 1152], JANELA_FAIXA = { "painel-escuro": [48, 790, 984, 600], "painel-escuro-dividido": METADE, "motion-dividido": METADE, papelaria: METADE, "caso-de-cliente": METADE, "cena-ilustrada": METADE, "editorial-claro-dividido": METADE };
 // Estilos com a legenda corrida do Corte seco (e o 8, que a usa por padrão desde a 0.9.3): a ênfase sai do "enfase" ou da palavra forte de cada cartão
-const CORRIDA = ["painel-escuro", "painel-escuro-dividido", "motion-dividido", "papelaria"];
+const CORRIDA = ["painel-escuro", "painel-escuro-dividido", "motion-dividido", "papelaria", "caso-de-cliente", "cena-ilustrada"];
+// Cena ilustrada: a cena é desenhada em 1080x1920; na tela dividida aparece a faixa dela de CENA_BANDA a CENA_BANDA + 768
+// (o miolo, com o centro no meio da tela), e na tela cheia ela inteira
+const CENA_BANDA = 576;
 // O #palavra do Editorial claro dividido, que a legenda "corrida" (o padrão desde a 0.9.3) troca pela faixa da legenda dentro do vídeo
 const PALAVRA_8 = "      #palavra { position: absolute; left: 40px; right: 40px; top: 688px; height: 160px; }";
 const LEGENDA_8 = "      #legenda { position: absolute; left: 60px; right: 60px; top: 1500px; height: 150px; }";
@@ -213,11 +220,11 @@ function motionCartao(c, n) {
   return { de: c.de, titulo, animacao: c.animacao, itens, ...(comIcone ? { icones } : {}), ...(c.risco ? { risco: true } : {}) };
 }
 // Papelaria: confere o título, a lista e a marca de um cartão e devolve o cartão limpo (texto colado numa linha só)
-function papelCartao(c, n) {
+function papelCartao(c, n, onde = "na Papelaria") {
   const titulo = umaLinha(c.titulo), letras = titulo.replace(/\*/g, "").trim().length;
   if (!letras) throw new Error(`montar: o cartão ${n} pede "titulo", o trecho da fala que vai escrito à mão no cartão.`);
   if (titulo.includes("*") && !/^[^*]*\*[^*]+\*[^*]*$/.test(titulo)) throw new Error(`montar: no título do cartão ${n}, ponha no máximo uma palavra forte entre asteriscos, como "Antes do *almoço*".`);
-  if (letras > PAPEL.titulo) throw new Error(`montar: o título do cartão ${n} tem ${letras} caracteres; na Papelaria cabem até ${PAPEL.titulo}. Use menos palavras da fala.`);
+  if (letras > PAPEL.titulo) throw new Error(`montar: o título do cartão ${n} tem ${letras} caracteres; ${onde} cabem até ${PAPEL.titulo}. Use menos palavras da fala.`);
   if (c.lista == null) return { de: c.de, titulo };
   const lista = Array.isArray(c.lista) ? c.lista.map(umaLinha) : [];
   if (lista.length < PAPEL.itens[0] || lista.length > PAPEL.itens[1] || lista.some((x) => !x))
@@ -678,13 +685,7 @@ export function planoNarrado(words, esc, avisar = () => {}) {
     cenas[a].apice = true;
   }
   // Fecho: com "fecho" (a primeira palavra da assinatura falada), começa nela; sem, logo depois da última palavra
-  let F = fimFala + 0.25, semLegenda = pal.length;
-  if (fecho != null) {
-    const r = acharTrecho(pal, umaLinha(String(fecho)), cenas[cenas.length - 1].ate + 1);
-    if (!r) throw new Error(`montar: "fecho" ("${fecho}") precisa ser palavra da fala depois da última palavra-chave: a primeira da assinatura falada.`);
-    [semLegenda] = r; F = pal[r[0]].ini;
-  }
-  const depoisDoPonto = pal.findIndex((p, i) => i > semLegenda && /[.?!]$/.test(pal[i - 1].txt));
+  const { F, semLegenda, assinatura } = fechoNarrado(pal, fecho, cenas[cenas.length - 1].ate + 1);
   const fim = Math.ceil(Math.max(fimFala + 0.9, F + 1.5) * 60) / 60;
 
   // Legenda: as palavras de fora das chaves, em frases (pontuação, pausa de mais de 0,35 s, "quebras") e linhas equilibradas
@@ -730,21 +731,96 @@ export function planoNarrado(words, esc, avisar = () => {}) {
 
   // Efeitos: impacto grave na capa e no ápice, curtos com camada grave nas outras chaves, carrilhão longo no fecho.
   // Dois a menos de 0,5 s um do outro: fica o mais forte.
-  const CURTOS = ["click", "pop", "ping"], FORCA = { principal: 3, longo: 2, curto: 1 };
   let n = 0;
   const ev = [...cenas.map((c, i) => (!i ? { t: c.t, som: "impact-bass-2", classe: "principal" } : c.apice ? { t: c.t, som: "impact-bass-1", classe: "principal" } : { t: c.t, som: CURTOS[n++ % CURTOS.length], classe: "curto" })),
     { t: F, som: "chime", classe: "longo" }];
-  const efeitos = [];
-  for (const e of ev) {
-    const ant = efeitos[efeitos.length - 1];
-    if (!ant || e.t - ant.t >= 0.5) efeitos.push(e);
-    else if (FORCA[e.classe] > FORCA[ant.classe]) efeitos[efeitos.length - 1] = e;
-  }
+  const efeitos = semVizinho(ev);
   return {
     palavras: pal.map((p) => [p.txt, p.ini, p.fim]), fim: +fim.toFixed(3), efeitos,
     cenas: cenas.map(({ de, ate, t, sai, apice, icone }) => ({ de, ate, t, sai, apice, icone })), legenda,
-    fecho: { t: +F.toFixed(3), assinatura: +(depoisDoPonto > 0 ? pal[depoisDoPonto].ini : F + 0.35).toFixed(3) },
+    fecho: { t: +F.toFixed(3), assinatura },
   };
+}
+
+// Efeitos dos estilos narrados: dois a menos de 0,5 s um do outro, fica o mais forte
+const CURTOS = ["click", "pop", "ping"], FORCA = { principal: 3, longo: 2, curto: 1 };
+function semVizinho(ev) {
+  const fica = [];
+  for (const e of [...ev].sort((x, y) => x.t - y.t)) {
+    const ant = fica[fica.length - 1];
+    if (!ant || e.t - ant.t >= 0.5) fica.push(e);
+    else if (FORCA[e.classe] > FORCA[ant.classe]) fica[fica.length - 1] = e;
+  }
+  return fica;
+}
+
+// Fecho dos narrados: com "fecho" (a primeira palavra da assinatura falada, procurada a partir de "desde"), começa nela;
+// sem, logo depois da última palavra. A assinatura entra na frase seguinte da fala.
+function fechoNarrado(pal, fecho, desde, depois = "da última palavra-chave") {
+  let F = pal[pal.length - 1].fim + 0.25, semLegenda = pal.length;
+  if (fecho != null) {
+    const r = acharTrecho(pal, umaLinha(String(fecho)), desde);
+    if (!r) throw new Error(`montar: "fecho" ("${fecho}") precisa ser palavra da fala depois ${depois}: a primeira da assinatura falada.`);
+    [semLegenda] = r; F = pal[r[0]].ini;
+  }
+  const depoisDoPonto = pal.findIndex((p, i) => i > semLegenda && /[.?!]$/.test(pal[i - 1].txt));
+  return { F, semLegenda, assinatura: +(depoisDoPonto > 0 ? pal[depoisDoPonto].ini : F + 0.35).toFixed(3) };
+}
+
+// Cena ilustrada (estilo 13, com gravação): a cena desenhada para o vídeo (cena.html na pasta) fica na parte de cima da
+// tela dividida, no lugar do painel do Motion dividido, e em alguns trechos toma a tela inteira. O plano divide a fala em
+// "cenas" (como os cartões: "de" é o segundo do original em que a cena começa; ela fica até a próxima), cada uma com o
+// "momento" (a palavra em que a cena acontece, com o impacto), as "batidas" (ações secundárias, com um clique cada) e,
+// se o dono quiser, "cheia": true (a cena toma a tela inteira nesse trecho e volta para a tela dividida na seguinte).
+// Tempos devolvidos na edição. PAL: as palavras na edição (EC.mapear); em: segundo do original para a edição.
+export const CENA = { cenas: 8, batidas: 4, palavras: 3, minima: 1.5, cheia: 6 };
+export function planoCena(PAL, esc, em, total, avisar = () => {}) {
+  if (!Array.isArray(esc.cenas) || !esc.cenas.length || esc.cenas.length > CENA.cenas)
+    throw new Error(`montar: a Cena ilustrada pede "cenas": de 1 a ${CENA.cenas}, cada uma { "de": segundo do original, "momento": "palavra da fala" }, na ordem da fala.`);
+  const fmt = (x) => x.toFixed(1).replace(".", ",");
+  const achar = (campo, txt, n, ini, fim, desde) => {
+    const t = umaLinha(typeof txt === "string" ? txt : "");
+    if (!t || t.split(" ").length > CENA.palavras) throw new Error(`montar: na cena ${n}, "${campo}" é uma palavra da fala (até ${CENA.palavras} seguidas), como está no transcript.json.`);
+    const daqui = PAL.findIndex((p) => p.ini >= ini - 0.3), r = acharTrecho(PAL, t, Math.max(desde, daqui < 0 ? PAL.length : daqui));
+    if (!r || PAL[r[0]].ini >= fim) throw new Error(`montar: "${t}" (${campo} da cena ${n}) não foi achada na fala dessa cena${desde ? ", depois da anterior" : ""}. Use as palavras como estão no transcript.json, dentro do trecho da cena e na ordem em que são ditas.`);
+    return { de: r[0], ate: r[1], t: +PAL[r[0]].ini.toFixed(3) };
+  };
+  esc.cenas.forEach((c, i) => {
+    if (!c || typeof c !== "object" || typeof c.de !== "number") throw new Error(`montar: a cena ${i + 1} pede "de", o segundo do vídeo original em que ela começa.`);
+    if (i && !(c.de > esc.cenas[i - 1].de)) throw new Error(`montar: as cenas precisam estar na ordem da fala: a cena ${i + 1} ("de": ${c.de}) não vem depois da cena ${i} ("de": ${esc.cenas[i - 1].de}).`);
+  });
+  const cenas = esc.cenas.map((c, i) => {
+    const n = i + 1, prox = esc.cenas[i + 1];
+    if (c.cheia != null && typeof c.cheia !== "boolean") throw new Error(`montar: na cena ${n}, "cheia" é true (a cena toma a tela inteira nesse trecho) ou false.`);
+    const ini = i ? +em(c.de).toFixed(3) : 0, fim = prox ? +em(prox.de).toFixed(3) : total;
+    if (fim - ini < CENA.minima) throw new Error(`montar: a cena ${n} fica ${fmt(fim - ini)} s na tela; cada cena precisa de ${fmt(CENA.minima)} s ou mais para preparar e mostrar o momento. Junte com a vizinha ou mude o "de".`);
+    if (c.momento == null) throw new Error(`montar: a cena ${n} pede o "momento": a palavra da fala em que a cena acontece (o carimbo que desce, a porta que abre, a luz que acende).`);
+    const momento = achar("momento", c.momento, n, ini, fim, 0);
+    if (c.batidas != null && (!Array.isArray(c.batidas) || c.batidas.length > CENA.batidas))
+      throw new Error(`montar: na cena ${n}, "batidas" é a lista de até ${CENA.batidas} palavras da fala, na ordem, em que a cena faz uma ação secundária.`);
+    let k = 0;
+    const batidas = (c.batidas ?? []).map((b) => { const r = achar("batidas", b, n, ini, fim, k); k = r.ate + 1; return r; });
+    const cheia = c.cheia === true;
+    if (cheia && fim - ini > CENA.cheia) avisar(`montar: a cena ${n} fica ${fmt(fim - ini)} s em tela cheia; o rosto some por tempo demais (até ${CENA.cheia} s). Divida em duas cenas e deixe só uma em tela cheia.`);
+    if (momento.t - ini < 0.6) avisar(`montar: o momento da cena ${n} ("${umaLinha(c.momento)}") cai ${fmt(momento.t - ini)} s depois do começo dela; a cena quase não tem tempo de preparar. Comece a cena um pouco antes.`);
+    return { ini, fim, cheia, momento, batidas };
+  });
+  if (cenas.every((c) => c.cheia)) avisar("montar: todas as cenas estão em tela cheia, e o rosto do dono não aparece; deixe ao menos uma na tela dividida.");
+  return { cenas, fortes: cenas.flatMap((c) => Array.from({ length: c.momento.ate - c.momento.de + 1 }, (_, j) => c.momento.de + j)) };
+}
+
+// A cena desenhada para o vídeo (cena.html, ou "cena" no escolhas.json): HTML com CSS, SVG e um script que define
+// window.EditorChefeCena = (tl, D, EC) => { ... }. Conferida aqui: determinística, sem nada da internet, sem vídeo nem som.
+function lerCena(pasta, esc) {
+  const arq = resolve(pasta, esc.cena ?? "cena.html");
+  if (!existsSync(arq)) throw new Error(`montar: falta a cena (${arq}). A Cena ilustrada é desenhada para cada vídeo: siga o método de references/estilos/cena-ilustrada.md (três quadros parados antes de animar); o exemplo comentado está em ${join(RAIZ, "estilos", "exemplos", "cena-contrato.html")}.`);
+  const s = readFileSync(arq, "utf8");
+  if (!/window\.EditorChefeCena\s*=/.test(s)) throw new Error("montar: a cena precisa definir window.EditorChefeCena = (tl, D, EC) => { ... }, que põe a animação dela na linha do tempo tl.");
+  if (/Math\.random\s*\(/.test(s)) throw new Error("montar: a cena usa Math.random; use o aleatório com semente fixa do exemplo, para cada render sair igual.");
+  if (/(?:src|href)\s*=\s*["']?(?:https?:)?\/\/|url\(\s*["']?(?:https?:)?\/\/|@import/i.test(s)) throw new Error("montar: a cena puxa um arquivo da internet; tudo nela é desenhado ali (HTML, SVG e CSS), para o render funcionar sem internet.");
+  if (/<(?:video|audio|iframe)\b/i.test(s)) throw new Error("montar: a cena não leva vídeo, áudio nem iframe; o som é o da gravação, com os efeitos.");
+  if (esc.variante != null && !/^[A-Za-z0-9-]{1,12}$/.test(String(esc.variante))) throw new Error('montar: "variante" é um nome curto, como "A", "B" ou "C" (os quadros de estilo).');
+  return s;
 }
 
 // Áudio do Motion narrado, todo pelo ffmpeg do ambiente.sh: estéreo em 48 kHz, em Float32Array intercalado
@@ -889,7 +965,7 @@ function montarNarrado(pasta, esc, marca, arqMarca, usa, avisar) {
     copyFileSync(arq, join(pasta, "logo" + ext));
     guardarDoCliente(abrirBanco(pasta, avisar), arq, "logo"); // o logo do cliente fica só na biblioteca local, em cliente/
     principal = `<img id="fecho-logo" src="logo${ext}" alt="${html(marca.nome ?? "")}" />`;
-  } else if (!umaLinha(marca.nome)) throw new Error('montar: o fecho do Motion narrado mostra o "nome" do marca.json (ou o "logo"); falta o nome.');
+  } else if (!umaLinha(marca.nome)) throw new Error('montar: o fecho mostra o "nome" do marca.json (ou o "logo"); falta o nome.');
   const ass = umaLinha(marca.assinatura) && umaLinha(marca.assinatura) !== umaLinha(marca.nome) ? `\n        <div id="fecho-assinatura">${html(umaLinha(marca.assinatura))}</div>` : "";
   const mix = mixarNarrado(pasta, plano, esc.efeitos !== false);
   const { efeitos: _ef, ...dados } = plano;
@@ -900,7 +976,7 @@ function montarNarrado(pasta, esc, marca, arqMarca, usa, avisar) {
     DADOS: JSON.stringify(dados).replace(/</g, "\\u003c"), FECHO: `        ${principal}${ass}`,
     AUDIO: `      <audio id="narracao" class="clip" src="audio/mix.wav" data-start="0" data-duration="${plano.fim.toFixed(3)}" data-track-index="1" data-volume="1"></audio>`,
   };
-  const molde = readFileSync(join(RAIZ, "estilos", "motion-narrado.html"), "utf8");
+  const molde = readFileSync(join(RAIZ, "estilos", `${esc.estilo}.html`), "utf8");
   const sobra = [...molde.matchAll(/\{\{([A-Z_]+)\}\}/g)].map((m) => m[1]).filter((k) => !(k in valores));
   if (sobra.length) throw new Error(`montar: marcador sem valor no molde: ${sobra.join(", ")}.`);
   writeFileSync(join(pasta, "index.html"), molde.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => valores[k]));
@@ -909,14 +985,56 @@ function montarNarrado(pasta, esc, marca, arqMarca, usa, avisar) {
   return { narrado: true, duracao: plano.fim, cenas: plano.cenas.length, palavras: words.length, efeitos: mix.efeitos.length, integrado: mix.integrado_lufs, pico: mix.pico_dbtp };
 }
 
+// Caso de cliente (estilo 14): o gancho (a frase do problema, por cima do trecho repetido no começo pelo caso.mjs), a
+// identidade de quem fala logo depois e a tarja de nome. Tempos em segundos da fonte (a do caso.mjs, já com o gancho e em
+// 1,1x), como o "de" dos cartões. Na faixa de cima a ordem é gancho, identidade e cartões; a tarja fica sobre o vídeo.
+export const CASO = { gancho: 70, rotulo: 32, frase: 80, nome: 32, cargo: 40, tarja: 4, identidade: 5 };
+function planoCaso(pasta, esc, cartoes, em, total) {
+  const g = esc.gancho, id = esc.identidade, tj = esc.tarja, caso = existsSync(join(pasta, "caso.json")) ? ler(join(pasta, "caso.json"), "o caso.json") : null;
+  const num = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
+  if (!g || typeof g !== "object") throw new Error('montar: o Caso de cliente pede o "gancho": { "texto": "A frase do *problema*" }, que fica por cima do trecho repetido no começo.');
+  const texto = umaLinha(g.texto), letras = texto.replace(/\*/g, "").length;
+  if (!letras || !/^[^*]*\*[^*]+\*[^*]*$/.test(texto)) throw new Error('montar: gancho.texto precisa de exatamente uma palavra forte entre asteriscos, como "A cláusula que define quanto você *paga*".');
+  if (letras > CASO.gancho) throw new Error(`montar: o gancho tem ${letras} caracteres; cabem até ${CASO.gancho}. Encurte o texto.`);
+  const ate = g.ate ?? caso?.fim_gancho;
+  if (!num(ate) || !(ate > 0.5)) throw new Error('montar: falta o fim do gancho: rode o caso.mjs (ele grava o caso.json) ou ponha "ate" (segundo da fonte) no "gancho".');
+  const r = { gancho: { texto, ate: +em(ate).toFixed(3) } };
+  if (id != null) {
+    const rotulo = umaLinha(id.rotulo), frase = umaLinha(id.frase);
+    if (!frase) throw new Error('montar: a "identidade" pede "frase" (quem fala e o que faz, em uma frase) e, se quiser, "rotulo" (uma ou duas palavras, como "Advogada").');
+    if (rotulo.length > CASO.rotulo || frase.length > CASO.frase) throw new Error(`montar: na identidade, o rótulo cabe até ${CASO.rotulo} caracteres e a frase até ${CASO.frase}. Encurte o texto.`);
+    const de = num(id.de) ? em(id.de) : r.gancho.ate, fim = num(id.ate) ? em(id.ate) : Math.min(de + CASO.identidade, cartoes.length ? em(cartoes[0].de) : total);
+    if (!(fim - de >= 1.5)) throw new Error('montar: a identidade fica menos de 1,5 s na tela; mude o "de" do primeiro cartão ou o "ate" da identidade.');
+    r.identidade = { rotulo, frase, ini: +de.toFixed(3), fim: +fim.toFixed(3) };
+  }
+  const livre = r.identidade?.fim ?? r.gancho.ate;
+  if (cartoes.length && em(cartoes[0].de) < livre - 0.01)
+    throw new Error(`montar: o primeiro cartão entra em ${em(cartoes[0].de).toFixed(1).replace(".", ",")} s, antes de ${r.identidade ? "a identidade" : "o gancho"} sair (${livre.toFixed(1).replace(".", ",")} s). No Caso de cliente a ordem é gancho, identidade e cartões: mude o "de" do primeiro cartão.`);
+  if (tj != null) {
+    const nome = umaLinha(tj.nome), cargo = umaLinha(tj.cargo);
+    if (!nome || !num(tj.de)) throw new Error('montar: a "tarja" pede "nome" e "de" (o segundo da fonte em que ela entra); "cargo" é opcional.');
+    if (nome.length > CASO.nome || cargo.length > CASO.cargo) throw new Error(`montar: na tarja, o nome cabe até ${CASO.nome} caracteres e o cargo até ${CASO.cargo}.`);
+    const ini = em(tj.de), fim = Math.min(total - 0.3, ini + CASO.tarja);
+    if (!(fim - ini >= 2)) throw new Error('montar: a tarja entra perto demais do fim do vídeo; ponha o "de" mais cedo.');
+    r.tarja = { nome, cargo, ini: +ini.toFixed(3), fim: +fim.toFixed(3) };
+    // a conferência olha se a tarja cobre o rosto (de 1330 a 1470, da borda esquerda até 760)
+    r.faixas = [{ nome: "a tarja", y0: 1330, y1: 1470, x0: 60, x1: 760, de: r.tarja.ini, ate: r.tarja.fim }];
+  }
+  return r;
+}
+
 export function montar(pasta, avisar = (m) => console.error(m)) {
   let dadosBanco = null; // o que o banco de peças fez neste vídeo (banco.mjs)
   const esc = ler(join(pasta, "escolhas.json"), "o escolhas.json");
   if (!esc || typeof esc !== "object" || Array.isArray(esc)) throw new Error('montar: o escolhas.json precisa ser um objeto entre chaves, como { "estilo": "legenda-viva" }.');
   if (!USA[esc.estilo]) throw new Error(`montar: estilo "${esc.estilo}" não existe. Use: ${Object.keys(USA).join(", ")}.`);
-  const caixinha = esc.estilo === "caixinha-pergunta", narrado = esc.estilo === "motion-narrado";
+  const caixinha = esc.estilo === "caixinha-pergunta", narrado = esc.estilo === "motion-narrado", cena = esc.estilo === "cena-ilustrada";
   if (narrado && esc.capa != null && esc.capa !== false)
     throw new Error('montar: o Motion narrado já abre com a primeira palavra-chave como capa (ela está na tela desde o primeiro quadro); tire o campo "capa" do escolhas.json.');
+  if (cena && esc.capa != null && esc.capa !== false)
+    throw new Error('montar: na Cena ilustrada a cena de cima já é a capa (ela está na tela desde o primeiro quadro); tire o campo "capa" do escolhas.json.');
+  if (esc.estilo === "caso-de-cliente" && esc.capa != null && esc.capa !== false)
+    throw new Error('montar: no Caso de cliente o "gancho" (a frase do problema por cima do trecho repetido no começo) já faz o papel de capa; tire o campo "capa" do escolhas.json.');
   if (caixinha && esc.capa != null && esc.capa !== false)
     throw new Error('montar: a Caixinha de pergunta já é a capa do vídeo (a caixinha aparece desde o primeiro quadro); tire o campo "capa" do escolhas.json.');
   // Gancho de capa (opcional): { estilo, texto com uma *palavra forte*, até 8 palavras, queixo (y no quadro 0, padrão 840) }.
@@ -1062,13 +1180,13 @@ export function montar(pasta, avisar = (m) => console.error(m)) {
     // cartão pede; a Papelaria tem a "marca" dela, na lista
     esc.cartoes.forEach((c, i) => {
       if (c.risco == null) return;
-      if (esc.estilo === "papelaria") throw new Error(`montar: na Papelaria, o cartão ${i + 1} não leva "risco"; para riscar os itens da lista, use "marca": "risco".`);
+      if (LISTA.includes(esc.estilo)) throw new Error(`montar: neste estilo, o cartão ${i + 1} não leva "risco"; para riscar os itens da lista, use "marca": "risco".`);
       if (typeof c.risco !== "boolean") throw new Error(`montar: no cartão ${i + 1}, "risco" é true (a palavra forte é riscada quando é dita) ou false.`);
       if (c.risco && !/\*[^*]+\*/.test(c.titulo)) throw new Error(`montar: o cartão ${i + 1} pede "risco", mas o título não tem a palavra forte entre asteriscos, como "Não é a *lei*".`);
     });
     let cartoes = esc.cartoes;
-    if (esc.estilo === "papelaria") { // título e item que não estão na fala daquele cartão são avisados
-      cartoes = esc.cartoes.map((c, i) => papelCartao(c, i + 1));
+    if (LISTA.includes(esc.estilo)) { // título e item que não estão na fala daquele cartão são avisados
+      cartoes = esc.cartoes.map((c, i) => papelCartao(c, i + 1, esc.estilo === "papelaria" ? "na Papelaria" : "no Caso de cliente"));
       const PAL = EC.mapear(palavras, trechos, total), em = (s) => EC.naEdicao(s, "ini", trechos, total), siga = "Use as palavras da fala, seguidas e na ordem em que foram ditas.";
       cartoes.forEach((c, i) => {
         const ini = em(c.de), fim = cartoes[i + 1] ? em(cartoes[i + 1].de) : total, tit = c.titulo.replace(/\*/g, "");
@@ -1093,6 +1211,12 @@ export function montar(pasta, avisar = (m) => console.error(m)) {
     }
     Object.assign(dados, { nome: marca.nome ?? "", cartoes });
   }
+  const desenho = cena ? lerCena(pasta, esc) : null;
+  if (cena) {
+    const plano = planoCena(EC.mapear(palavras, trechos, total), esc, (s) => EC.naEdicao(s, "ini", trechos, total), total, avisar);
+    Object.assign(dados, { cenas: plano.cenas, fortes: plano.fortes, variante: esc.variante ?? null, banda: CENA_BANDA });
+  }
+  if (esc.estilo === "caso-de-cliente") Object.assign(dados, planoCaso(pasta, esc, dados.cartoes, (s) => EC.naEdicao(s, "ini", trechos, total), total));
   // Legenda corrida do Corte seco nos estilos com cartões (4, 7, 9, 12 e, como opção de teste, o 8): as palavras de ênfase
   // são as de "enfase" (como no Corte seco) ou, sem ele, a palavra forte (*assim*) de cada cartão, dita no tempo dele
   if (esc.estilo === "editorial-claro-dividido") {
@@ -1104,7 +1228,7 @@ export function montar(pasta, avisar = (m) => console.error(m)) {
   if (CORRIDA.includes(esc.estilo) || dados.legenda === "corrida") {
     if (esc.enfase != null && (!Array.isArray(esc.enfase) || esc.enfase.some((w) => typeof w !== "string"))) throw new Error('montar: "enfase" é a lista das palavras da fala que ganham o traço na legenda, como "enfase": ["cláusula", "calma"].');
     if (esc.enfase) { conferir("enfase", esc.enfase); dados.fortes = EC.marcar(pal, esc.enfase).filter((i) => i >= 0); }
-    else {
+    else if (!cena) {
       const PALM = EC.mapear(palavras, trechos, total), fortes = [];
       dados.cartoes.forEach((c, i) => {
         const m = /\*([^*]+)\*/.exec(c.titulo ?? ""), w = m ? m[1].split(/\s+/).map(limpaPal).filter(Boolean) : [];
@@ -1266,6 +1390,15 @@ ${copias.join("\n")}
     CONDENSADA: html(fixa?.familia ?? marca.fontes.titulo), PESO_CONDENSADA: String(fixa?.peso ?? 800),
     EFEITOS: efeitos.join("\n"), CAPA: camada,
   };
+  if (cena) {
+    // O script da cena vai para cena.js (a HyperFrames pede o index.html com até 300 linhas, sem contar o CSS); os
+    // comentários HTML (o briefing do exemplo) ficam fora do vídeo
+    const scripts = [...desenho.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map((m) => m[1].trim());
+    writeFileSync(join(pasta, "cena.js"), scripts.join("\n\n") + "\n");
+    // o desenho, sem os comentários, com cada cena numa linha só (o limite de 300 linhas conta o desenho da cena)
+    valores.CENA = desenho.replace(/<!--[\s\S]*?-->\s*/g, "").replace(/<script>[\s\S]*?<\/script>\s*/gi, "").trim().replace(/>\s*\n\s*</g, "><")
+      .replace(/(<div id="cena-|<svg id="cena-|<style)/g, "\n          $1").trim() + '\n          <script src="cena.js"></script>';
+  }
   if (esc.foco && valores.FOCO !== esc.foco) avisar(`montar: foco "${esc.foco}" fora do formato "50% 40%"; usando 50% 40%.`);
   const sobra = [...molde.matchAll(/\{\{([A-Z_]+)\}\}/g)].map((m) => m[1]).filter((k) => !(k in valores));
   if (sobra.length) throw new Error(`montar: marcador sem valor no molde: ${sobra.join(", ")}.`);
@@ -1274,7 +1407,7 @@ ${copias.join("\n")}
   copyFileSync(join(RAIZ, "estilos", "comum.js"), join(pasta, "comum.js"));
   copiarGsap(pasta);
   if (molde.includes('src="pecas.js"')) copyFileSync(join(RAIZ, "estilos", "pecas.js"), join(pasta, "pecas.js"));
-  return { duracao: total, pecas: dados.pecas?.length, trechos: manter.length, palavras: palavras.length, efeitos: efeitos.length, sons, veu: !!veu, reforco: !!veu && !!JANELA_FAIXA[esc.estilo] && (esc.estilo !== "editorial-claro-dividido" || dados.legenda === "corrida"), aproximacoes: dados.aproximar?.length ?? 0, destaques: dados.destaques?.length, ...(dadosBanco ? { banco: dadosBanco } : {}) };
+  return { cena, cenas: dados.cenas?.length, duracao: total, pecas: dados.pecas?.length, trechos: manter.length, palavras: palavras.length, efeitos: efeitos.length, sons, veu: !!veu, reforco: !!veu && !!JANELA_FAIXA[esc.estilo] && (esc.estilo !== "editorial-claro-dividido" || dados.legenda === "corrida"), aproximacoes: dados.aproximar?.length ?? 0, destaques: dados.destaques?.length, ...(dadosBanco ? { banco: dadosBanco } : {}) };
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -1282,7 +1415,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     const r = montar(resolve(process.argv[2] ?? "."));
     for (const l of r.banco?.relatorio ?? []) console.log(`montar: ${l.replace(/^banco: /, "")}`);
     if (r.narrado) console.log(`montar: index.html pronto (Motion narrado: ${r.cenas} palavras-chave, ${r.efeitos} efeitos sonoros, ${r.duracao.toFixed(3)} s; áudio em ${r.integrado} LUFS, pico de ${r.pico} dBTP).`);
-    else console.log(`montar: index.html pronto (${r.trechos} trechos, ${r.palavras} palavras, ${r.efeitos} efeitos sonoros, ${r.duracao.toFixed(3)} s de edição${r.reforco ? ", contorno da legenda reforçado (faixa clara no vídeo)" : r.veu ? ", véu atrás do texto" : ""}${r.aproximacoes ? `, ${r.aproximacoes} aproximações no rosto` : ""}${r.destaques != null ? `, ${r.destaques} frases em destaque` : ""}).`);
+    else console.log(`montar: index.html pronto (${r.trechos} trechos, ${r.palavras} palavras, ${r.efeitos} efeitos sonoros, ${r.duracao.toFixed(3)} s de edição${r.reforco ? ", contorno da legenda reforçado (faixa clara no vídeo)" : r.veu ? ", véu atrás do texto" : ""}${r.aproximacoes ? `, ${r.aproximacoes} aproximações no rosto` : ""}${r.destaques != null ? `, ${r.destaques} frases em destaque` : ""}${r.cena ? `, ${r.cenas} cenas` : ""}).`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

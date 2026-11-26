@@ -131,7 +131,7 @@
         const ponta = svg(s, "path", `${id}-ponta`, { d: `M${w - 20} ${h / 2 - 13} L${w - 6} ${h / 2} L${w - 20} ${h / 2 + 13}`, fill: "none", stroke: em(LINHA), "stroke-width": g, "stroke-linecap": "round", "stroke-linejoin": "round" });
         ponta.style.opacity = 0;
         tl.to(haste, { strokeDashoffset: 0, duration: 0.28, ease: "power2.inOut" }, Math.max(0, t - 0.3));
-        tl.to(ponta, { opacity: 1, duration: 0.08, ease: "none" }, t - 0.04);
+        tl.to(ponta, { opacity: 1, duration: 0.13, ease: "power2.out" }, t - 0.06);
         return s;
       }
       // Ícone da biblioteca (EC.ICONES, grade de 64x64): traço principal na cor destaque, detalhe ("~") num cinza.
@@ -148,8 +148,9 @@
       }
       // O ícone aparece e cada traço se desenha, um depois do outro, a partir de t
       function desenhar(ic, t) {
-        tl.to(ic.el, { opacity: 1, duration: 0.12, ease: "none" }, t);
-        ic.tracos.forEach((p, k) => tl.to(p, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, t + 0.07 * k));
+        tl.to(ic.el, { opacity: 1, duration: 0.13, ease: "power2.out" }, t);
+        const ts = EC.escalonar(ic.tracos.length, t, { passo: 0.07 }); // traços com intervalo variado, não em metralhadora
+        ic.tracos.forEach((p, k) => tl.to(p, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, ts[k]));
       }
       // Fileira que se centra: partes são os elementos da fileira, na ordem; a cada passo { t, ate } a fileira desliza para
       // o trecho já na tela (da primeira parte até a parte "ate") ficar no meio do painel. Medidas de layout (offset*).
@@ -171,7 +172,7 @@
             if (k) partes.push(seta(fila, `${id}-seta-${k}`, 64, 40, 5, ts[k]));
             const e = fila.appendChild(novo("div", ics ? "etapa figura" : "etapa caixa-anim", `${id}-etapa-${k + 1}`));
             if (ics) desenhar(icone(e, ics[k], `${id}-etapa-${k + 1}-icone`, 160), ts[k] + 0.05);
-            else tl.fromTo(e.appendChild(novo("div", "etapa-num", `${id}-etapa-${k + 1}-num`, String(k + 1).padStart(2, "0"))), { scale: 0.4 }, { scale: 1, duration: 0.36, ease: "back.out(2)" }, ts[k] + 0.08);
+            else tl.fromTo(e.appendChild(novo("div", "etapa-num", `${id}-etapa-${k + 1}-num`, String(k + 1).padStart(2, "0"))), { scale: 0.4 }, { scale: 1, duration: 0.33, ease: EC.MOV.pulaForte }, ts[k] + 0.08);
             const r = e.appendChild(novo("div", "rot", `${id}-etapa-${k + 1}-rot`, txt));
             r.style.fontSize = tam + "px";
             rots.push(r);
@@ -200,15 +201,15 @@
         // Lista que acende: os itens aparecem apagados e cada um acende quando é dito (a marca se enche e o traço de
         // confirmação se desenha; com ícone, o ícone ganha a cor destaque e pulsa)
         lista(el, itens, ts, id, ini, ics) {
-          const bloco = el.appendChild(novo("div", "bloco", `${id}-bloco`)), tam = itens.length > 3 ? 40 : 46;
+          const bloco = el.appendChild(novo("div", "bloco", `${id}-bloco`)), tam = itens.length > 3 ? 40 : 46, entram = EC.escalonar(itens.length, ini + 0.1);
           itens.forEach((txt, k) => {
-            const nome = `${id}-item-${k + 1}`, e = bloco.appendChild(novo("div", "item", nome)), entra = ini + 0.1 + 0.08 * k;
+            const nome = `${id}-item-${k + 1}`, e = bloco.appendChild(novo("div", "item", nome)), entra = entram[k];
             if (ics) {
               const ic = icone(e, ics[k], `${nome}-icone`, 84, TRACO_APAGADO);
               desenhar(ic, entra);
               tl.to(ic.principais, { stroke: em(LINHA), duration: 0.25, ease: "power2.out" }, ts[k]);
-              tl.to(ic.el, { scale: 1.14, duration: 0.12, ease: "power2.out" }, ts[k]);
-              tl.to(ic.el, { scale: 1, duration: 0.2, ease: "power2.inOut" }, ts[k] + 0.12);
+              tl.to(ic.el, { scale: 1.12, duration: 0.13, ease: "power2.out" }, ts[k]);
+              tl.to(ic.el, { scale: 1, duration: 0.27, ease: "power2.inOut" }, ts[k] + 0.13);
             } else {
               const m = e.appendChild(novo("div", "item-marca", `${nome}-marca`));
               const s = svg(m, "svg", `${nome}-sinal`, { width: 56, height: 56, viewBox: "0 0 56 56" });
@@ -234,7 +235,7 @@
           const barra = el.appendChild(novo("div", "num-barra", `${id}-barra`)), cheio = barra.appendChild(novo("div", "num-cheio", `${id}-barra-cheia`));
           if (iv) desenhar(iv, tv);
           tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, tv);
-          tl.fromTo(v, { scale: 0.72 }, { scale: 1, duration: 1.1, ease: "power3.out" }, tv);
+          tl.fromTo(v, { scale: 0.72 }, { scale: 1, duration: 0.5, ease: EC.MOV.pula }, tv); // número: entrada importante, overshoot de 10%
           tl.fromTo(st, { v: 0 }, { v: n.valor, duration: 1.1, ease: "power3.out", onUpdate: () => (v.textContent = EC.escrever(n, st.v)) }, tv);
           tl.fromTo(barra, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, tv);
           tl.fromTo(cheio, { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power3.out" }, tv);
@@ -258,11 +259,11 @@
             const r = b.appendChild(novo("div", "rot", `${nome}-rot`, txt));
             caber(r, itens.length > 1 ? 170 : 270);
             b.style.transformOrigin = k ? "right bottom" : "left bottom";
-            tl.fromTo(b, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, ts[k]);
+            tl.fromTo(b, { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.33, ease: EC.MOV.pula }, ts[k]);
             if (!k) {
               const sinal = b.appendChild(novo("div", "balao-sinal", `${nome}-sinal`, "?"));
               sinal.setAttribute("data-layout-allow-overlap", "");
-              tl.fromTo(sinal, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.2)" }, ts[k] + 0.18);
+              tl.fromTo(sinal, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.33, ease: EC.MOV.pulaForte }, ts[k] + 0.2);
             }
           });
         },
@@ -278,7 +279,7 @@
           for (const r of [ra, rb]) caber(r, ics ? 120 : 200);
           tl.fromTo(A, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.36, ease: "power2.out" }, ta);
           tl.fromTo(linha, { scaleY: 0 }, { scaleY: 1, duration: 0.4, ease: "power2.out" }, tb - 0.2);
-          tl.fromTo(marca, { scale: 0, rotation: -45 }, { scale: 1, rotation: 45, duration: 0.4, ease: "back.out(2)" }, tb);
+          tl.fromTo(marca, { scale: 0, rotation: -45 }, { scale: 1, rotation: 45, duration: 0.33, ease: EC.MOV.pulaForte }, tb);
           tl.fromTo(B, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.36, ease: "power2.out" }, tb);
           if (ics) { desenhar(ia, ta + 0.05); desenhar(ib, tb + 0.05); }
           centrar(fila, [A, d, B], [{ t: ta, ate: 0 }, { t: tb - 0.3, ate: 2 }]);
@@ -299,7 +300,7 @@
           const anim = el.appendChild(novo("div", `anim ${c.animacao}`, `${id}-anim`));
           ANIM[c.animacao](anim, c.itens, EC.batidas(PAL, c.itens, ini, fim).map((b) => b.t), id, ini, c.icones);
           tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, ini);
-          if (tit) tl.fromTo(tit, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, ini + EC.ENTRA_TITULO); // o primeiro item entra junto
+          if (tit) tl.fromTo(tit, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: EC.MOV.pula }, ini + EC.ENTRA_TITULO); // o primeiro item entra junto
           tl.to(el, { opacity: 0, duration: 0.25, ease: "power2.in" }, fim - 0.25);
         });
 

@@ -96,21 +96,23 @@
           let k = 1;
           while (papel.offsetHeight > 520 && k > 0.5) papel.style.setProperty("--k", (k -= 0.04).toFixed(2));
           const giro = i % 2 ? 1.1 : -1.4;
-          tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, ini);
-          tl.fromTo(papel, { opacity: 0, y: 60, rotation: giro - 5 }, { opacity: 1, y: 0, rotation: giro, duration: 0.45, ease: "back.out(1.6)" }, ini);
+          tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, ini);
+          // o papel cai num arco: o lado em ease-out e a altura com overshoot de 10% (curvas diferentes), girando junto
+          tl.fromTo(papel, { opacity: 0, y: 60, rotation: giro - 5 }, { opacity: 1, y: 0, rotation: giro, duration: 0.45, ease: EC.MOV.pula }, ini);
+          tl.fromTo(papel, { x: giro > 0 ? 36 : -36 }, { x: 0, duration: 0.45, ease: "power2.out" }, ini);
           tl.fromTo(fita, { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out" }, ini + 0.25);
           // O título se escreve da esquerda para a direita; a palavra forte ganha o sublinhado à mão logo depois
           const escreve = Math.min(0.8, 0.25 + 0.012 * c.titulo.length);
           tl.fromTo(tit, { clipPath: "inset(-20% 100% -20% 0)" }, { clipPath: "inset(-20% 0% -20% 0)", duration: escreve, ease: "power1.inOut" }, ini + 0.2);
           if (forte) {
             const w = forte.offsetWidth + 20, s = svg(forte, "sublinha", `${id}-forte-sublinha`, w, 22);
-            tl.to(traco(s, `${id}-forte-sublinha-traco`, onda(w, 12, 7), LINHA, 6), { strokeDashoffset: 0, duration: 0.35, ease: "power2.out" }, ini + 0.2 + escreve);
+            tl.to(traco(s, `${id}-forte-sublinha-traco`, onda(w, 12, 7), LINHA, 6), { strokeDashoffset: 0, duration: 0.33, ease: "power2.out" }, ini + 0.2 + escreve);
           }
           // A lista: os itens já escritos no cartão; cada um ganha o check (ou é riscado) no instante em que é dito
-          const ts = c.lista ? EC.batidas(PAL, c.lista, ini, fim, { comTitulo: false, naUltima: true }).map((b) => b.t) : [];
+          const ts = c.lista ? EC.batidas(PAL, c.lista, ini, fim, { comTitulo: false, naUltima: true }).map((b) => b.t) : [], entram = EC.escalonar(itens.length, ini + 0.45);
           itens.forEach(({ li, marca, texto }, n) => {
             const nome = `${id}-item-${n + 1}`;
-            tl.fromTo(li, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, ini + 0.45 + 0.1 * n);
+            tl.fromTo(li, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, entram[n]);
             if (risco) {
               const ponto = traco(marca, `${nome}-ponto`, "M6 33 C 12 31, 19 31, 25 32", em(P.DETALHE), 6);
               ponto.setAttribute("stroke-dashoffset", 0);

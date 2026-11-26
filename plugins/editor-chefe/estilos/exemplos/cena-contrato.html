@@ -1,0 +1,449 @@
+<!--
+  EXEMPLO da Cena ilustrada (estilo 13), não molde fixo. Mostra o PROCESSO aplicado a uma fala gravada de 14 s sobre
+  contrato ("Muita gente assina contratos sem ler a cláusula de multa. Parece detalhe, né? Mas é ela que define quanto você
+  paga se precisar sair. Antes de assinar, leia essa parte com calma."). Cada vídeo do dono ganha as SUAS cenas, desenhadas
+  do zero pelo método de references/estilos/cena-ilustrada.md; copie daqui só o que serve (o palco de 1080x1920 com a faixa
+  do meio, uma cena por trecho da fala, camadas, luz de recorte, textura, o momento que cada cena prepara).
+
+  Briefing de diretor:
+  - Ideia: o detalhe pequeno do contrato é o que pesa na saída. Cada cena mostra o que a fala diz naquele trecho.
+  - Estilo: ilustração editorial 2.5D pintada, quente de abajur (referência: as aberturas ilustradas de revista e o
+    painterly 2.5D de Arcane, com menos contraste). Serve porque a fala é íntima, de mesa de trabalho; o flat vetorial
+    perderia a luz, o isométrico perderia a mão que assina.
+  - Paleta com função (5): noite quente (fundo), âmbar (luz principal do abajur), frio (luz de recorte da janela),
+    papel (o herói das cenas 1, 2 e 4) e o destaque da marca (var(--destaque)) só no que importa: carimbo, cadeado, check.
+  - Cenas, uma por trecho, cada uma com o momento ancorado numa palavra:
+    1 "assina contratos sem ler a cláusula de multa": a mão assina; no "multa" um carimbo desce sobre a cláusula.
+    2 "parece detalhe, né?": letra miúda; a lupa chega no "detalhe" e mostra a cláusula grande.
+    3 (TELA CHEIA) "define quanto você paga se precisar sair": uma corrente fecha a porta de saída; no "paga" cai o
+      cadeado com a etiqueta; no "sair" a porta tenta abrir e a corrente segura.
+    4 "antes de assinar, leia essa parte com calma": a caneta é tampada, a cláusula é sublinhada, no "calma" o check.
+  - Composição: o herói no miolo do palco (de 800 a 1330 na altura), longe do cabeçalho do Instagram; a cena 3 usa o palco
+    inteiro, com o chão escuro na faixa da legenda (1500 a 1650).
+  - Camadas: mesa (fundo), papel e objetos (meio), xícara desfocada (frente), com parallax; o molde aproxima 4% cada cena.
+  - Atmosfera e textura: poeira no cone de luz, vapor, grão no quadro inteiro, borda de pincel nas massas.
+  - Variantes dos quadros de estilo (D.variante): A fiel (âmbar x frio); B outra luz (manhã fria, sem abajur);
+    C outra composição (câmera mais fechada no herói).
+  Contrato com o molde: window.EditorChefeCena = (tl, D, EC) => { ... }. D.cenas[i] traz ini, fim, cheia, momento.t e
+  batidas[].t (na edição); D.fala: [texto, início, fim] de cada palavra; D.fim; D.banda; D.variante. Cada cena é um
+  <div id="cena-N">; o molde cuida da troca entre elas, da tela cheia e da aproximação.
+-->
+<style>
+  :root {
+    --noite: #1B1410; --madeira: #4A3326; --madeira-escura: #24170F;
+    --ambar: #F4B860; --ambar-claro: #FFE3B0; --frio: #8FB4C6;
+    --papel: #EFE6D6; --papel-sombra: #CDBFA8; --tinta: #3A322C; --metal: #B9A27A; --metal-escuro: #6E5A3C;
+  }
+  #cena .palco { position: absolute; inset: 0; display: block; }
+</style>
+<svg id="cena-defs" width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="tinta-carimbo" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="borra-3"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="borra-10" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="borra-24" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="grao" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11"/><feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <filter id="veios" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.08" numOctaves="3" seed="5"/><feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <linearGradient id="g-mesa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--madeira-escura)"/><stop offset="0.5" style="stop-color:var(--madeira)"/><stop offset="1" style="stop-color:var(--madeira-escura)"/>
+    </linearGradient>
+    <linearGradient id="g-parede" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15100D"/><stop offset="0.7" style="stop-color:var(--noite)"/><stop offset="1" stop-color="#0E0A08"/>
+    </linearGradient>
+    <linearGradient id="g-porta" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B2A20"/><stop offset="1" stop-color="#2A1D16"/>
+    </linearGradient>
+    <linearGradient id="g-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1DFB4"/><stop offset="0.5" style="stop-color:var(--metal)"/><stop offset="1" style="stop-color:var(--metal-escuro)"/>
+    </linearGradient>
+    <linearGradient id="g-caneta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A4E57"/><stop offset="0.45" stop-color="#14161B"/><stop offset="1" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="g-vapor" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-luz-chao" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ambar-claro)" stop-opacity="0.75"/><stop offset="1" style="stop-color:var(--ambar)" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="g-abajur" cx="0.12" cy="0.34" r="0.7">
+      <stop offset="0" style="stop-color:var(--ambar-claro)" stop-opacity="0.6"/><stop offset="0.4" style="stop-color:var(--ambar)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--ambar)" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-sombra" x1="0.1" y1="0.3" x2="1" y2="0.75">
+      <stop offset="0" stop-color="#0A0604" stop-opacity="0"/><stop offset="0.5" stop-color="#0A0604" stop-opacity="0.25"/><stop offset="1" stop-color="#0A0604" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="g-feixe" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--ambar-claro)" stop-opacity="0.3"/><stop offset="1" style="stop-color:var(--ambar)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-papel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF4E6"/><stop offset="0.55" style="stop-color:var(--papel)"/><stop offset="1" style="stop-color:var(--papel-sombra)"/>
+    </linearGradient>
+    <radialGradient id="g-vinheta" cx="0.5" cy="0.5" r="0.72">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.65"/>
+    </radialGradient>
+    <radialGradient id="g-vidro" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="1" stop-color="#9FC3D2" stop-opacity="0.06"/>
+    </radialGradient>
+    <clipPath id="recorte-lente"><circle cx="0" cy="0" r="176"/></clipPath>
+  </defs>
+</svg>
+
+<!-- ===== Cena 1: a mão assina; o carimbo desce na cláusula ===== -->
+<div id="cena-1"><svg class="palco" viewBox="0 0 1080 1920">
+  <rect id="c1-mesa" width="1080" height="1920" fill="url(#g-mesa)"/>
+  <rect id="c1-veios" width="1080" height="1920" filter="url(#veios)" opacity="0.2"/>
+  <g id="c1-xicara">
+    <ellipse id="c1-xicara-sombra" cx="890" cy="980" rx="150" ry="36" fill="#000" opacity="0.4" filter="url(#borra-10)"/>
+    <ellipse id="c1-xicara-pires" cx="870" cy="960" rx="140" ry="36" fill="#E3D7C6"/>
+    <path id="c1-xicara-corpo" d="M770 830 L970 830 L952 940 C935 968 805 968 788 940 Z" fill="#EFE5D6"/>
+    <path id="c1-xicara-recorte" d="M970 830 L952 940" style="stroke:var(--frio)" stroke-width="5" opacity="0.7"/>
+    <ellipse id="c1-xicara-cafe" cx="870" cy="832" rx="100" ry="20" fill="#3A2416"/>
+  </g>
+  <g id="c1-vapor">
+    <path id="c1-vapor-1" d="M850 810 C820 760 880 730 850 670 C830 630 870 600 856 560" fill="none" stroke="url(#g-vapor)" stroke-width="16" stroke-linecap="round" filter="url(#borra-3)"/>
+    <path id="c1-vapor-2" d="M900 810 C930 760 880 720 910 660" fill="none" stroke="url(#g-vapor)" stroke-width="12" stroke-linecap="round" filter="url(#borra-3)"/>
+  </g>
+  <g id="c1-papel"><g id="c1-papel-giro" transform="rotate(-7 420 1000)">
+    <rect id="c1-papel-sombra" x="110" y="500" width="600" height="1080" rx="8" fill="#000" opacity="0.5" filter="url(#borra-10)"/>
+    <rect id="c1-folha" x="90" y="470" width="600" height="1080" rx="6" fill="url(#g-papel)" filter="url(#pincel)"/>
+    <rect id="c1-folha-fibra" x="90" y="470" width="600" height="1080" filter="url(#veios)" opacity="0.1"/>
+    <path id="c1-folha-luz" d="M90 1550 V470 H690" fill="none" style="stroke:var(--ambar-claro)" stroke-width="4" opacity="0.7"/>
+    <path id="c1-folha-recorte" d="M690 470 V1550" style="stroke:var(--frio)" stroke-width="4" opacity="0.6"/>
+    <g id="c1-linhas"></g>
+    <g id="c1-clausula"></g>
+    <rect id="c1-brilho" x="120" y="895" width="120" height="100" style="fill:var(--ambar-claro)" opacity="0" filter="url(#borra-10)"/>
+    <path id="c1-linha-assinatura" d="M150 1192 H450" style="stroke:var(--tinta)" stroke-width="3" opacity="0.7"/>
+    <path id="c1-assinatura" d="M160 1180 C178 1128 202 1126 196 1172 C192 1206 216 1152 238 1140 C260 1130 252 1190 276 1176 C300 1160 308 1128 330 1152 C348 1172 356 1180 384 1148 C402 1130 416 1160 436 1152" fill="none" style="stroke:#1D2A4A" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    <g id="c1-marca" opacity="0" transform="rotate(-5 390 950)">
+      <rect id="c1-marca-borda" x="236" y="900" width="308" height="104" rx="10" fill="none" style="stroke:color-mix(in srgb, var(--destaque) 72%, #000)" stroke-width="9" filter="url(#tinta-carimbo)"/>
+      <text id="c1-marca-texto" x="390" y="976" text-anchor="middle" style="fill:color-mix(in srgb, var(--destaque) 72%, #000);font-family:var(--fonte-titulo),sans-serif;font-weight:800;font-size:70px;letter-spacing:6px" filter="url(#tinta-carimbo)">MULTA</text>
+    </g>
+  </g></g>
+  <g id="c1-poeira-impacto"></g>
+  <g id="c1-mao">
+    <ellipse id="c1-mao-sombra" cx="640" cy="1250" rx="200" ry="40" fill="#000" opacity="0.35" filter="url(#borra-10)"/>
+    <path id="c1-manga" d="M1140 1120 C960 1110 800 1140 650 1200 L700 1300 C840 1260 990 1260 1140 1270 Z" fill="#1F2A44" filter="url(#pincel)"/>
+    <path id="c1-manga-recorte" d="M650 1200 C800 1140 960 1110 1140 1120" fill="none" style="stroke:var(--ambar-claro)" stroke-width="5" opacity="0.6"/>
+    <path id="c1-mao-pele" d="M668 1196 C620 1176 560 1180 528 1204 C512 1220 532 1236 566 1230 C600 1244 640 1262 700 1298 Z" fill="#C99A78"/>
+    <path id="c1-mao-recorte" d="M528 1204 C560 1180 620 1176 668 1196" fill="none" style="stroke:var(--ambar-claro)" stroke-width="4" opacity="0.85"/>
+    <g id="c1-caneta">
+      <path id="c1-caneta-corpo" d="M452 1186 L640 1064" style="stroke:#111318" stroke-width="18" stroke-linecap="round"/>
+      <path id="c1-caneta-brilho" d="M470 1168 L630 1064" style="stroke:#6C7280" stroke-width="4" stroke-linecap="round"/>
+      <path id="c1-caneta-anel" d="M560 1116 L574 1107" style="stroke:var(--metal)" stroke-width="20"/>
+    </g>
+    <path id="c1-polegar" d="M560 1196 C548 1170 566 1150 590 1156 C606 1162 604 1184 594 1200 Z" fill="#D7AA86"/>
+    <path id="c1-dedos" d="M600 1226 C590 1214 604 1200 622 1206 M626 1238 C616 1226 630 1212 648 1218" fill="none" stroke="#9C7256" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="c1-carimbo" transform="translate(0 -760)">
+    <ellipse id="c1-carimbo-sombra" cx="390" cy="985" rx="160" ry="22" fill="#000" opacity="0.3" filter="url(#borra-10)"/>
+    <rect id="c1-carimbo-base" x="240" y="905" width="300" height="60" rx="12" fill="#2C2018"/>
+    <rect id="c1-carimbo-borracha" x="250" y="961" width="280" height="14" rx="4" style="fill:var(--destaque)"/>
+    <path id="c1-carimbo-pescoco" d="M362 905 L368 830 L412 830 L418 905 Z" fill="#3A2A1F"/>
+    <ellipse id="c1-carimbo-cabo" cx="390" cy="800" rx="72" ry="54" fill="#5A3E2C"/>
+    <path id="c1-carimbo-recorte" d="M326 782 C350 748 430 748 454 782" fill="none" style="stroke:var(--ambar-claro)" stroke-width="5" opacity="0.85"/>
+  </g>
+  <g id="c1-oculos" filter="url(#borra-10)">
+    <ellipse id="c1-oculos-lente-1" cx="860" cy="1290" rx="110" ry="70" fill="#0E0B0A" opacity="0.55" style="stroke:#0A0807" stroke-width="16"/>
+    <ellipse id="c1-oculos-lente-2" cx="1090" cy="1280" rx="110" ry="70" fill="#0E0B0A" opacity="0.55" style="stroke:#0A0807" stroke-width="16"/>
+    <path id="c1-oculos-recorte" d="M760 1250 C800 1215 900 1210 950 1240" fill="none" style="stroke:var(--frio)" stroke-width="7" opacity="0.6"/>
+  </g>
+  <rect id="c1-sombra" width="1080" height="1920" fill="url(#g-sombra)"/>
+  <path id="c1-feixe" d="M-80 560 L300 560 L780 1380 L-80 1380 Z" fill="url(#g-feixe)" filter="url(#borra-24)"/>
+  <rect id="c1-luz" width="1080" height="1920" fill="url(#g-abajur)"/>
+  <g id="c1-poeira"></g>
+  <rect id="c1-escuro" width="1080" height="1920" fill="#000" opacity="0"/>
+</svg></div>
+
+<!-- ===== Cena 2: letra miúda; a lupa chega no "detalhe" ===== -->
+<div id="cena-2"><svg class="palco" viewBox="0 0 1080 1920">
+  <rect id="c2-mesa" width="1080" height="1920" fill="url(#g-mesa)"/>
+  <g id="c2-papel"><g id="c2-papel-giro" transform="rotate(3 540 960)">
+    <rect id="c2-folha" x="-60" y="500" width="1200" height="920" fill="url(#g-papel)" filter="url(#pincel)"/>
+    <g id="c2-letra-miuda"></g>
+  </g></g>
+  <g id="c2-lupa" transform="translate(1400 1000)">
+    <ellipse id="c2-lupa-sombra" cx="70" cy="80" rx="200" ry="190" fill="#000" opacity="0.3" filter="url(#borra-24)"/>
+    <path id="c2-cabo" d="M130 130 L300 300" style="stroke:#2B1E16" stroke-width="44" stroke-linecap="round"/>
+    <path id="c2-cabo-recorte" d="M140 126 L300 286" style="stroke:var(--ambar-claro)" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+    <g id="c2-zoom" clip-path="url(#recorte-lente)">
+      <rect id="c2-zoom-papel" x="-180" y="-180" width="360" height="360" style="fill:var(--papel)"/>
+      <g id="c2-zoom-texto">
+        <rect id="c2-zoom-linha-1" x="-150" y="-112" width="260" height="14" rx="7" style="fill:var(--tinta)" opacity="0.3"/>
+        <text id="c2-zoom-palavra-1" x="0" y="-18" text-anchor="middle" style="fill:var(--tinta);font-family:var(--fonte-titulo),sans-serif;font-weight:800;font-size:44px">cláusula de</text>
+        <text id="c2-zoom-palavra-2" x="0" y="66" text-anchor="middle" style="fill:color-mix(in srgb, var(--destaque) 80%, #000);font-family:var(--fonte-titulo),sans-serif;font-weight:800;font-size:80px">multa</text>
+        <path id="c2-zoom-sublinha" d="M-110 92 C-40 100 40 88 112 96" fill="none" style="stroke:var(--destaque)" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <rect id="c2-zoom-linha-2" x="-140" y="120" width="230" height="14" rx="7" style="fill:var(--tinta)" opacity="0.3"/>
+      </g>
+      <circle id="c2-vidro" r="176" fill="url(#g-vidro)"/>
+      <path id="c2-reflexo" d="M-120 -60 C-100 -120 -40 -150 20 -150" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity="0.2"/>
+    </g>
+    <circle id="c2-aro" r="180" fill="none" stroke="url(#g-metal)" stroke-width="26"/>
+    <path id="c2-aro-recorte" d="M-150 -100 A180 180 0 0 1 60 -170" fill="none" style="stroke:var(--frio)" stroke-width="6" opacity="0.7"/>
+  </g>
+  <rect id="c2-sombra" width="1080" height="1920" fill="url(#g-sombra)" opacity="0.8"/>
+  <rect id="c2-luz" width="1080" height="1920" fill="url(#g-abajur)"/>
+  <rect id="c2-escuro" width="1080" height="1920" fill="#000" opacity="0"/>
+</svg></div>
+
+<!-- ===== Cena 3 (tela cheia): a corrente na porta de saída; o cadeado cai no "paga" ===== -->
+<div id="cena-3"><svg class="palco" viewBox="0 0 1080 1920">
+  <rect id="c3-parede" width="1080" height="1920" fill="url(#g-parede)"/>
+  <rect id="c3-parede-textura" width="1080" height="1480" filter="url(#veios)" opacity="0.08"/>
+  <rect id="c3-chao" y="1480" width="1080" height="440" fill="#0D0907"/>
+  <path id="c3-luz-chao" d="M520 1484 L770 1484 L1080 1920 L300 1920 Z" fill="url(#g-luz-chao)" opacity="0.35"/>
+  <g id="c3-placa">
+    <rect id="c3-placa-brilho" x="400" y="270" width="280" height="140" rx="40" style="fill:var(--ambar)" opacity="0.18" filter="url(#borra-24)"/>
+    <rect id="c3-placa-fundo" x="430" y="300" width="220" height="80" rx="10" fill="#14110E" style="stroke:var(--destaque)" stroke-width="4"/>
+    <text id="c3-placa-texto" x="540" y="355" text-anchor="middle" style="fill:var(--ambar-claro);font-family:var(--fonte-titulo),sans-serif;font-weight:800;font-size:40px;letter-spacing:5px">SAÍDA</text>
+  </g>
+  <rect id="c3-batente" x="282" y="420" width="516" height="1068" fill="#120D0A"/>
+  <rect id="c3-fresta-brilho" x="740" y="440" width="60" height="1044" style="fill:var(--ambar)" opacity="0.35" filter="url(#borra-24)"/>
+  <rect id="c3-fresta" x="764" y="440" width="10" height="1044" style="fill:var(--ambar-claro)" opacity="0.85"/>
+  <g id="c3-porta">
+    <rect id="c3-porta-folha" x="300" y="440" width="466" height="1044" fill="url(#g-porta)" filter="url(#pincel)"/>
+    <rect id="c3-porta-almofada-1" x="350" y="500" width="366" height="400" rx="6" fill="none" stroke="#1A120D" stroke-width="10"/>
+    <rect id="c3-porta-almofada-2" x="350" y="960" width="366" height="460" rx="6" fill="none" stroke="#1A120D" stroke-width="10"/>
+    <path id="c3-porta-recorte" d="M766 440 V1484" style="stroke:var(--ambar-claro)" stroke-width="5" opacity="0.7"/>
+    <circle id="c3-macaneta" cx="716" cy="980" r="18" fill="url(#g-metal)"/>
+    <ellipse id="c3-cadeado-sombra" cx="560" cy="1090" rx="80" ry="90" fill="#000" opacity="0" filter="url(#borra-24)"/>
+  </g>
+  <path id="c3-reflexo-chao" d="M300 1488 L770 1488 L740 1700 L330 1700 Z" fill="#3B2A20" opacity="0.25" filter="url(#borra-24)"/>
+  <circle id="c3-argola-1" cx="250" cy="830" r="22" fill="none" stroke="url(#g-metal)" stroke-width="10"/>
+  <circle id="c3-argola-2" cx="830" cy="1130" r="22" fill="none" stroke="url(#g-metal)" stroke-width="10"/>
+  <g id="c3-corrente"></g>
+  <g id="c3-cadeado" transform="translate(0 -1300)">
+    <path id="c3-cadeado-arco" d="M494 1010 V960 C494 910 586 910 586 960 V1010" fill="none" stroke="url(#g-metal)" stroke-width="16"/>
+    <rect id="c3-cadeado-corpo" x="472" y="1000" width="136" height="118" rx="18" style="fill:var(--destaque)" filter="url(#pincel)"/>
+    <circle id="c3-cadeado-furo" cx="540" cy="1050" r="12" fill="#1A120D"/>
+    <path id="c3-cadeado-recorte" d="M476 1010 C500 1002 580 1002 604 1010" fill="none" style="stroke:var(--ambar-claro)" stroke-width="5" opacity="0.8"/>
+    <g id="c3-etiqueta">
+      <path id="c3-etiqueta-fio" d="M540 1118 L540 1170" style="stroke:var(--papel-sombra)" stroke-width="4"/>
+      <path id="c3-etiqueta-papel" d="M490 1170 H590 L606 1190 V1290 H474 V1190 Z" style="fill:var(--papel)"/>
+      <circle id="c3-etiqueta-furo" cx="540" cy="1188" r="7" fill="#1A120D"/>
+      <ellipse id="c3-moeda-a" cx="540" cy="1266" rx="34" ry="10" fill="url(#g-metal)"/>
+      <ellipse id="c3-moeda-b" cx="540" cy="1250" rx="34" ry="10" fill="url(#g-metal)"/>
+      <ellipse id="c3-moeda-c" cx="540" cy="1234" rx="34" ry="10" fill="url(#g-metal)"/>
+    </g>
+  </g>
+  <ellipse id="c3-nevoa" cx="560" cy="1500" rx="440" ry="90" style="fill:var(--ambar)" opacity="0.14" filter="url(#borra-24)"/>
+  <g id="c3-moedas-caindo"></g>
+  <g id="c3-poeira"></g>
+  <rect id="c3-escuro" width="1080" height="1920" fill="#000" opacity="0"/>
+</svg></div>
+
+<!-- ===== Cena 4: a caneta é tampada, a cláusula é sublinhada; no "calma", o check ===== -->
+<div id="cena-4"><svg class="palco" viewBox="0 0 1080 1920">
+  <rect id="c4-mesa" width="1080" height="1920" fill="url(#g-mesa)"/>
+  <rect id="c4-veios" width="1080" height="1920" filter="url(#veios)" opacity="0.2"/>
+  <g id="c4-papel"><g id="c4-papel-giro" transform="rotate(2 540 1000)">
+    <rect id="c4-papel-sombra" x="120" y="460" width="860" height="1060" rx="8" fill="#000" opacity="0.45" filter="url(#borra-10)"/>
+    <rect id="c4-folha" x="100" y="430" width="860" height="1060" rx="6" fill="url(#g-papel)" filter="url(#pincel)"/>
+    <rect id="c4-folha-fibra" x="100" y="430" width="860" height="1060" filter="url(#veios)" opacity="0.1"/>
+    <path id="c4-folha-luz" d="M100 1490 V430 H960" fill="none" style="stroke:var(--ambar-claro)" stroke-width="4" opacity="0.7"/>
+    <path id="c4-folha-recorte" d="M960 430 V1490" style="stroke:var(--frio)" stroke-width="4" opacity="0.6"/>
+    <g id="c4-linhas"></g>
+    <g id="c4-clausula"></g>
+    <path id="c4-sublinha-1" d="M250 930 C420 936 600 924 790 932" fill="none" style="stroke:var(--destaque)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    <path id="c4-sublinha-2" d="M250 988 C400 994 560 982 700 990" fill="none" style="stroke:var(--destaque)" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    <g id="c4-check-grupo"><path id="c4-check" d="M150 936 L180 968 L230 902" fill="none" style="stroke:var(--destaque)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></g>
+  </g></g>
+  <g id="c4-caneta-grupo"><g id="c4-caneta-giro" transform="rotate(-10 560 1210)">
+    <rect id="c4-caneta-sombra" x="320" y="1222" width="480" height="20" rx="10" fill="#000" opacity="0.45" filter="url(#borra-3)"/>
+    <rect id="c4-caneta" x="320" y="1192" width="420" height="24" rx="12" fill="url(#g-caneta)"/>
+    <path id="c4-caneta-ponta" d="M320 1198 L276 1204 L320 1210 Z" style="fill:var(--metal)"/>
+    <g id="c4-tampa" transform="translate(-170 0)">
+      <rect id="c4-tampa-corpo" x="300" y="1188" width="150" height="32" rx="14" fill="url(#g-caneta)"/>
+      <rect id="c4-tampa-anel" x="430" y="1188" width="12" height="32" style="fill:var(--metal)"/>
+    </g>
+  </g></g>
+  <g id="c4-xicara">
+    <ellipse id="c4-xicara-pires" cx="960" cy="1300" rx="140" ry="36" fill="#E3D7C6"/>
+    <path id="c4-xicara-corpo" d="M860 1170 L1060 1170 L1042 1280 C1025 1308 895 1308 878 1280 Z" fill="#EFE5D6"/>
+    <path id="c4-xicara-recorte" d="M1060 1170 L1042 1280" style="stroke:var(--frio)" stroke-width="5" opacity="0.7"/>
+  </g>
+  <g id="c4-vapor">
+    <path id="c4-vapor-1" d="M940 1150 C910 1100 970 1070 940 1010 C920 970 960 940 946 900" fill="none" stroke="url(#g-vapor)" stroke-width="16" stroke-linecap="round" filter="url(#borra-3)"/>
+    <path id="c4-vapor-2" d="M990 1150 C1020 1100 970 1060 1000 1000" fill="none" stroke="url(#g-vapor)" stroke-width="12" stroke-linecap="round" filter="url(#borra-3)"/>
+  </g>
+  <rect id="c4-sombra" width="1080" height="1920" fill="url(#g-sombra)"/>
+  <path id="c4-feixe" d="M-80 560 L320 560 L820 1380 L-80 1380 Z" fill="url(#g-feixe)" filter="url(#borra-24)"/>
+  <rect id="c4-luz" width="1080" height="1920" fill="url(#g-abajur)" opacity="0.7"/>
+  <g id="c4-poeira"></g>
+  <rect id="c4-escuro" width="1080" height="1920" fill="#000" opacity="0"/>
+</svg></div>
+
+<!-- textura e vinheta por cima de todas as cenas -->
+<svg id="cena-acabamento" class="palco" viewBox="0 0 1080 1920" style="pointer-events:none">
+  <rect id="vinheta" width="1080" height="1920" fill="url(#g-vinheta)"/>
+  <rect id="grao" width="1080" height="1920" filter="url(#grao)" opacity="0.14"/>
+</svg>
+
+<script>
+window.EditorChefeCena = (tl, D, EC) => {
+  const NS = "http://www.w3.org/2000/svg", $ = (id) => document.getElementById(id), V = D.variante || "A";
+  // aleatório com semente fixa: cada render sai igual
+  let s = 20261125;
+  const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const el = (tag, at, pai, id) => { const e = document.createElementNS(NS, tag); e.id = id; for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
+  const [C1, C2, C3, C4] = D.cenas;
+
+  // ---------- desenho gerado: linhas de texto em "palavras" de largura variada, poeira, corrente ----------
+  const linhas = (pai, nome, x, y0, y1, passo, alt, larg, op) => {
+    let k = 0;
+    for (let y = y0; y < y1; y += passo) {
+      const fim = x + larg[0] + rnd() * (larg[1] - larg[0]);
+      for (let px = x; px < fim - 20; k++) { const w = Math.min(fim - px, alt * (2.5 + rnd() * 7)); el("rect", { x: px.toFixed(1), y, width: w.toFixed(1), height: alt, rx: alt / 2, style: "fill:var(--tinta)", opacity: op }, pai, `${nome}-${k + 1}`); px += w + alt * 1.3; }
+    }
+  };
+  el("rect", { x: 120, y: 516, width: 260, height: 20, rx: 10, style: "fill:var(--tinta)", opacity: 0.65 }, $("c1-linhas"), "c1-titulo");
+  linhas($("c1-linhas"), "c1-palavra", 120, 570, 880, 30, 9, [420, 540], 0.38);
+  linhas($("c1-clausula"), "c1-clausula-palavra", 120, 906, 990, 24, 8, [440, 520], 0.55);
+  linhas($("c1-linhas"), "c1-palavra-b", 120, 1016, 1150, 30, 9, [360, 540], 0.38);
+  linhas($("c2-letra-miuda"), "c2-palavra", 0, 520, 1400, 22, 6, [900, 1080], 0.34);
+  el("rect", { x: 150, y: 478, width: 380, height: 26, rx: 13, style: "fill:var(--tinta)", opacity: 0.65 }, $("c4-linhas"), "c4-titulo");
+  linhas($("c4-linhas"), "c4-palavra", 150, 560, 870, 44, 13, [600, 760], 0.36);
+  linhas($("c4-clausula"), "c4-clausula-palavra", 250, 902, 1030, 58, 16, [460, 540], 0.6);
+  linhas($("c4-linhas"), "c4-palavra-b", 150, 1076, 1460, 44, 13, [560, 760], 0.36);
+  const poeira = (pai, nome, n, x0, x1, y0, y1) => Array.from({ length: n }, (_, i) => el("circle", { cx: x0 + rnd() * (x1 - x0), cy: y0 + rnd() * (y1 - y0), r: 1.5 + rnd() * 2.5, style: "fill:var(--ambar-claro)", opacity: (0.25 + rnd() * 0.5).toFixed(2) }, pai, `${nome}-${i + 1}`));
+  const p1 = poeira($("c1-poeira"), "c1-poeira", 18, 40, 640, 620, 1300), p4 = poeira($("c4-poeira"), "c4-poeira", 18, 40, 700, 620, 1300), p3 = poeira($("c3-poeira"), "c3-poeira", 22, 640, 1040, 520, 1500);
+  // corrente: elos ao longo de uma curva entre as duas argolas; "folga" é o quanto ela cai no meio (px)
+  const A = [250, 830], B = [830, 1130], N = 17, elos = Array.from({ length: N }, (_, i) => el("ellipse", { rx: 26, ry: 12, fill: "none", stroke: "url(#g-metal)", "stroke-width": 8 }, $("c3-corrente"), `c3-elo-${i + 1}`));
+  const corrente = { folga: 150 };
+  const ponto = (u, f) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u + 4 * f * u * (1 - u)];
+  const desenhar = () => elos.forEach((e, i) => {
+    const u = (i + 0.5) / N, [x, y] = ponto(u, corrente.folga), [x2, y2] = ponto(u + 0.01, corrente.folga);
+    e.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((Math.atan2(y2 - y, x2 - x) * 180) / Math.PI).toFixed(1)}) scale(1 ${i % 2 ? 0.45 : 1})`);
+  });
+  desenhar();
+  const folga = (valor, t, duration, ease) => tl.to(corrente, { folga: valor, duration, ease, onUpdate: desenhar }, t);
+  const moedas = [[430, 1498, -40], [585, 1512, 30], [660, 1494, 70]].map(([x, y, r], i) => ({ e: el("ellipse", { cx: 540, cy: 1290, rx: 30, ry: 9, fill: "url(#g-metal)", opacity: 0 }, $("c3-moedas-caindo"), `c3-moeda-caindo-${i + 1}`), x, y, r }));
+  const estilhaco = Array.from({ length: 12 }, (_, i) => el("circle", { cx: 390, cy: 975, r: 2 + rnd() * 3.5, style: "fill:var(--papel)", opacity: 0 }, $("c1-poeira-impacto"), `c1-estilhaco-${i + 1}`));
+
+  // ---------- variantes dos quadros de estilo ----------
+  if (V === "B") { // manhã fria: sem abajur, luz de janela azulada
+    const r = document.documentElement.style;
+    r.setProperty("--ambar", "#BFD6E2"); r.setProperty("--ambar-claro", "#EAF4FA"); r.setProperty("--frio", "#F4B860");
+    r.setProperty("--madeira", "#5E4A3E"); r.setProperty("--madeira-escura", "#2D241F"); r.setProperty("--noite", "#1E2328");
+  }
+  if (V === "C") ["cena-1", "cena-2", "cena-3", "cena-4"].forEach((id) => gsap.set(`#${id} .palco`, { scale: 1.22, transformOrigin: "50% 52%" }));
+
+  // ---------- ações contínuas (vivem sozinhas) ----------
+  const vapor = (a, b, ini, fim) => {
+    tl.fromTo(a, { y: 10, opacity: 0.55 }, { y: -50, opacity: 1, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((fim - ini) / 2.6) }, ini);
+    tl.fromTo(b, { y: -10, opacity: 1, skewX: 0 }, { y: -60, opacity: 0.5, skewX: 6, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((fim - ini) / 2.2) }, ini);
+  };
+  const derivar = (ps, ini, fim) => ps.forEach((p) => tl.to(p, { y: -24 - rnd() * 30, x: (rnd() - 0.5) * 34, duration: 2.4 + rnd() * 2, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((fim - ini) / 2.4) }, ini + rnd() * 0.6));
+  const parallax = (sel, px, c) => tl.fromTo(sel, { x: 0 }, { x: px, duration: c.fim - c.ini + 0.5, ease: "sine.inOut" }, c.ini);
+  // preparo do momento: a cena escurece 20% em 8 quadros e abre no instante
+  const prepara = (id, t) => tl.to(id, { opacity: 0.2, duration: 0.27, ease: "power1.inOut" }, t - 0.27).to(id, { opacity: 0, duration: 0.2, ease: "power2.out" }, t);
+
+  // o feixe do abajur respira devagar (a lâmpada não é constante), com a poeira dentro dele
+  [["#c1-feixe", C1], ["#c4-feixe", C4]].forEach(([id, c]) => tl.fromTo(id, { opacity: 0.8 }, { opacity: 1, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((c.fim - c.ini) / 1.3) }, c.ini));
+
+  // ===== Cena 1 =====
+  vapor("#c1-vapor-1", "#c1-vapor-2", C1.ini, C1.fim); derivar(p1, C1.ini, C1.fim);
+  parallax("#c1-oculos", -40, C1); parallax(["#c1-xicara", "#c1-vapor"], -12, C1); parallax("#c1-papel", 6, C1); // frente 100%, meio 30%, fundo 15%
+  // a assinatura corre da primeira batida ("assina") até antes da cláusula; a mão acompanha a caneta, em passos irregulares
+  const a0 = C1.batidas[0]?.t ?? C1.ini + 0.4, a1 = Math.min((C1.batidas[1]?.t ?? C1.momento.t) - 0.1, a0 + 1.6);
+  tl.to("#c1-assinatura", { strokeDashoffset: 0, duration: a1 - a0, ease: "power1.inOut" }, a0);
+  tl.fromTo("#c1-mao", { x: -290, y: 0 }, { x: 0, y: 0, duration: a1 - a0, ease: "power1.inOut" }, a0);
+  for (let t = a0, i = 0; t < a1 - 0.1; t += 0.14 + rnd() * 0.16, i++) tl.to("#c1-caneta", { y: i % 2 ? 0 : -10, duration: 0.12, ease: "power2.inOut" }, t);
+  // batida "cláusula": um brilho passa pela letra miúda da cláusula
+  if (C1.batidas[1]) tl.fromTo("#c1-brilho", { x: -40, opacity: 0 }, { x: 420, opacity: 0.55, duration: 0.6, ease: "power2.inOut" }, C1.batidas[1].t).to("#c1-brilho", { opacity: 0, duration: 0.2, ease: "power2.in" }, C1.batidas[1].t + 0.5);
+  // o momento: o carimbo entra, sobe 8% (antecipação), desce em 4 quadros, amassa e sobe revelando a marca
+  const M1 = C1.momento.t;
+  prepara("#c1-escuro", M1);
+  tl.to("#c1-carimbo", { y: -290, duration: 0.45, ease: "power3.out" }, M1 - 0.75)
+    .to("#c1-carimbo", { y: -320, duration: 0.13, ease: "power2.out" }, M1 - 0.27)
+    .to("#c1-carimbo", { y: 0, duration: 0.14, ease: "power3.in" }, M1 - 0.14)
+    .to("#c1-carimbo", { scaleY: 0.9, duration: 0.1, ease: "power2.out", svgOrigin: "390 975" }, M1)
+    .to("#c1-carimbo", { scaleY: 1, duration: 0.2, ease: EC.MOV.pula, svgOrigin: "390 975" }, M1 + 0.1)
+    .to("#c1-carimbo", { y: -460, rotation: 6, duration: 0.4, ease: "power3.out", svgOrigin: "390 975" }, M1 + 0.3);
+  tl.to("#c1-marca", { opacity: 0.95, duration: 0.07, ease: "power2.out" }, M1);
+  tl.to("#c1-papel", { y: 8, duration: 0.07, ease: "power2.out" }, M1).to("#c1-papel", { y: 0, duration: 0.33, ease: EC.MOV.pula }, M1 + 0.07);
+  estilhaco.forEach((e, i) => { const a = (i / estilhaco.length) * Math.PI * 2 + rnd() * 0.4, d = 80 + rnd() * 120;
+    tl.fromTo(e, { opacity: 0.9, x: 0, y: 0 }, { opacity: 0, x: Math.cos(a) * d * 1.7, y: Math.sin(a) * d * 0.5, duration: 0.6 + rnd() * 0.3, ease: "power2.out" }, M1); });
+  tl.to("#c1-luz", { opacity: 0.6, duration: 0.1, ease: "power2.out" }, M1 + 0.05).to("#c1-luz", { opacity: 1, duration: 0.3, ease: "power2.out" }, M1 + 0.15);
+  // 6 quadros depois, a mão reage: recua, passa 10% e assenta; a caneta acompanha 3 quadros depois (follow-through)
+  tl.to("#c1-mao", { x: 40, y: 18, duration: 0.25, ease: EC.MOV.pula }, M1 + 0.2)
+    .to("#c1-caneta", { x: 10, y: -14, duration: 0.3, ease: EC.MOV.pula }, M1 + 0.3);
+
+  // ===== Cena 2 =====
+  const M2 = C2.momento.t, chega = Math.max(C2.ini + 0.1, M2 - 0.9);
+  parallax("#c2-papel", -24, C2);
+  tl.fromTo("#c2-lupa", { x: 1400, y: 1060 }, { x: 560, y: 990, duration: M2 - chega, ease: "power2.inOut" }, chega);
+  tl.to("#c2-lupa", { x: 540, y: 980, duration: 0.3, ease: EC.MOV.pula }, M2); // passa um pouco e assenta sobre a cláusula
+  tl.fromTo("#c2-zoom-texto", { scale: 0.7, opacity: 0.25 }, { scale: 1, opacity: 1, duration: 0.33, ease: EC.MOV.pula, transformOrigin: "50% 50%" }, M2);
+  prepara("#c2-escuro", M2);
+  tl.to("#c2-zoom-sublinha", { strokeDashoffset: 0, duration: 0.33, ease: "power2.out" }, M2 + 0.2);
+  tl.fromTo("#c2-reflexo", { x: -40, opacity: 0.1 }, { x: 60, opacity: 0.5, duration: 0.5, ease: "power2.inOut" }, M2 + 0.1).to("#c2-reflexo", { opacity: 0.2, duration: 0.4, ease: "power2.in" }, M2 + 0.6);
+  tl.to("#c2-lupa", { y: 970, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 1 }, M2 + 0.4); // a mão que segura respira
+
+  // ===== Cena 3 (tela cheia) =====
+  const M3 = C3.momento.t, [def, sair] = [C3.batidas[0]?.t, C3.batidas[1]?.t];
+  derivar(p3, C3.ini, C3.fim);
+  tl.fromTo("#c3-fresta-brilho", { opacity: 0.25 }, { opacity: 0.45, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((C3.fim - C3.ini) / 1.1) }, C3.ini);
+  tl.fromTo("#c3-placa-brilho", { opacity: 0.12 }, { opacity: 0.26, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: Math.ceil((C3.fim - C3.ini) / 0.8) }, C3.ini);
+  // batida "define": a corrente frouxa se estica de uma vez, passa e assenta
+  if (def) { folga(-14, def, 0.2, "power3.out"); folga(12, def + 0.2, 0.3, "power2.inOut"); }
+  // o momento: o cadeado cai sobre a corrente, a corrente cede com o peso, o cadeado balança e as moedas caem da etiqueta
+  prepara("#c3-escuro", M3);
+  tl.to("#c3-cadeado", { y: -1340, duration: 0.13, ease: "power2.out" }, M3 - 0.4)
+    .to("#c3-cadeado", { y: -28, duration: 0.27, ease: "power3.in" }, M3 - 0.27)
+    .to("#c3-cadeado", { y: 40, duration: 0.2, ease: "power2.out" }, M3)
+    .to("#c3-cadeado", { y: 30, duration: 0.3, ease: "power2.inOut" }, M3 + 0.2);
+  tl.to("#c3-cadeado-sombra", { opacity: 0.5, duration: 0.27, ease: "power2.in" }, M3 - 0.27);
+  folga(64, M3, 0.2, "power2.out"); folga(52, M3 + 0.2, 0.3, "power2.inOut");
+  tl.to("#c3-cadeado", { rotation: 12, duration: 0.2, ease: "power2.out", svgOrigin: "540 960" }, M3)
+    .to("#c3-cadeado", { rotation: -7, duration: 0.33, ease: "power2.inOut", svgOrigin: "540 960" }, M3 + 0.2)
+    .to("#c3-cadeado", { rotation: 3, duration: 0.3, ease: "power2.inOut", svgOrigin: "540 960" }, M3 + 0.53)
+    .to("#c3-cadeado", { rotation: 0, duration: 0.3, ease: "power2.inOut", svgOrigin: "540 960" }, M3 + 0.83);
+  tl.to("#c3-etiqueta", { rotation: -14, duration: 0.3, ease: "power2.out", transformOrigin: "50% 0%" }, M3 + 0.1)
+    .to("#c3-etiqueta", { rotation: 6, duration: 0.4, ease: "power2.inOut", transformOrigin: "50% 0%" }, M3 + 0.4)
+    .to("#c3-etiqueta", { rotation: 0, duration: 0.4, ease: "power2.inOut", transformOrigin: "50% 0%" }, M3 + 0.8);
+  moedas.forEach(({ e, x, y, r }, i) => tl.fromTo(e, { opacity: 1, attr: { cx: 540, cy: 1320 } }, { attr: { cx: x, cy: y }, rotation: r, duration: 0.6, ease: "bounce.out", transformOrigin: "50% 50%", immediateRender: false }, M3 + 0.2 + i * 0.07));
+  tl.to("#c3-luz-chao", { opacity: 0.6, duration: 0.2, ease: "power2.out" }, M3).to("#c3-luz-chao", { opacity: 0.35, duration: 0.4, ease: "power2.in" }, M3 + 0.2);
+  // batida "sair": a porta tenta abrir, a corrente estica e a puxa de volta
+  if (sair) {
+    tl.to("#c3-porta", { scaleX: 0.9, skewY: -1.5, duration: 0.2, ease: "power2.out", svgOrigin: "300 960" }, sair)
+      .to("#c3-porta", { scaleX: 1, skewY: 0, duration: 0.33, ease: EC.MOV.pula, svgOrigin: "300 960" }, sair + 0.2);
+    tl.to(["#c3-fresta", "#c3-luz-chao"], { opacity: 1, duration: 0.2, ease: "power2.out" }, sair).to(["#c3-luz-chao"], { opacity: 0.35, duration: 0.33, ease: "power2.in" }, sair + 0.2);
+    folga(20, sair, 0.2, "power2.out"); folga(52, sair + 0.2, 0.33, "power2.inOut");
+    tl.to("#c3-cadeado", { x: 18, duration: 0.2, ease: "power2.out" }, sair).to("#c3-cadeado", { x: 0, duration: 0.33, ease: EC.MOV.pula }, sair + 0.2);
+  }
+
+  // ===== Cena 4 =====
+  const M4 = C4.momento.t, [tampa, leia] = [C4.batidas[0]?.t, C4.batidas[1]?.t];
+  vapor("#c4-vapor-1", "#c4-vapor-2", C4.ini, C4.fim); derivar(p4, C4.ini, C4.fim);
+  parallax(["#c4-xicara", "#c4-vapor"], -30, C4); parallax("#c4-papel", 8, C4);
+  // batida "assinar": a tampa volta para a caneta, com um pequeno tranco (antes de assinar, a caneta fica fechada)
+  if (tampa) {
+    tl.to("#c4-tampa", { x: -190, duration: 0.13, ease: "power2.out" }, tampa - 0.13)
+      .to("#c4-tampa", { x: 0, duration: 0.27, ease: "power3.in" }, tampa)
+      .to("#c4-caneta-grupo", { x: 10, duration: 0.1, ease: "power2.out" }, tampa + 0.27)
+      .to("#c4-caneta-grupo", { x: 0, duration: 0.27, ease: EC.MOV.pula }, tampa + 0.37);
+  }
+  // batida "leia": a cláusula é sublinhada, linha por linha, no ritmo da leitura até o momento
+  if (leia) {
+    tl.to("#c4-sublinha-1", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, leia);
+    tl.to("#c4-sublinha-2", { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, Math.min(M4 - 0.7, leia + 0.8));
+  }
+  // o momento "calma": a luz fica mais quente e as sombras se abrem, o check se desenha, a poeira acende; depois, hold
+  prepara("#c4-escuro", M4);
+  tl.to("#c4-check", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, M4);
+  tl.fromTo("#c4-check-grupo", { scale: 0.85 }, { scale: 1, duration: 0.33, ease: EC.MOV.pula, transformOrigin: "50% 50%" }, M4);
+  tl.to("#c4-luz", { opacity: 1, duration: 0.4, ease: "power2.out" }, M4);
+  tl.to("#c4-sombra", { opacity: 0.55, duration: 0.6, ease: "power2.out" }, M4);
+  tl.to(p4, { opacity: 0.95, duration: 0.4, ease: "power2.out", stagger: 0.02 }, M4 + 0.2);
+};
+</script>

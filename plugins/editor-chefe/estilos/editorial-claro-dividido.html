@@ -67,8 +67,8 @@
         const filete = el.appendChild(novo("div", "filete", `${id}-filete`)), T = EC.CARTAO_8;
         tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: T.entra, ease: "power2.out" }, ini);
         tl.fromTo(tit, { y: 14 }, { y: 0, duration: T.entra + 0.1, ease: "power2.out" }, ini);
-        tl.fromTo(filete, { width: 0 }, { width: 220, duration: 0.4, ease: "power2.out" }, ini + 0.1);
-        if (D.cartoes[i + 1]) { tl.to(el, { opacity: 0, duration: T.sai, ease: "power1.in" }, fim - T.sai); tl.set(el, { display: "none" }, fim); }
+        tl.fromTo(filete, { width: 0 }, { width: 220, duration: 0.33, ease: "power2.out" }, ini + 0.2); // ação secundária: depois que o título pousa
+        if (D.cartoes[i + 1]) { tl.to(el, { opacity: 0, duration: T.sai, ease: EC.MOV.sai }, fim - T.sai); tl.set(el, { display: "none" }, fim); }
       });
 
       // Uma palavra por vez na emenda, alternando a fonte de título (pesada) e a de destaque (itálica).

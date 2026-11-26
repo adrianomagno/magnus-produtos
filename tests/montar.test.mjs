@@ -1307,7 +1307,7 @@ test('palavra que anima y ou scale sai também do layout (display none), nunca s
 test('nenhum molde carrega script da internet: o GSAP vem do plugin, com o SHA-256 registrado, e vai para a pasta do vídeo', () => {
   const E = fileURLToPath(new URL('../plugins/editor-chefe/estilos/', import.meta.url)), sha = (b) => createHash('sha256').update(b).digest('hex');
   const moldes = readdirSync(E).filter((a) => a.endsWith('.html'));
-  assert.equal(moldes.length, 12);
+  assert.equal(moldes.length, 14);
   for (const m of moldes) {
     const html = readFileSync(join(E, m), 'utf8');
     assert.doesNotMatch(html, /<script[^>]+src\s*=\s*["'](?:https?:)?\/\//i, m);
@@ -1353,7 +1353,7 @@ test('fraseNaFala: palavras com id, marca-texto na forte quando ela é dita; com
       assert.equal(forte.txt, 'solução');
       assert.equal(forte.el.className, risco ? 'fw risco' : 'fw marca');
       const traco = chamadas.find((x) => x.el === forte.el && 'backgroundSize' in x.ate);
-      assert.ok(traco && Math.abs(traco.t - (c.PAL.find((p) => p.txt === 'solução').ini + 0.05)) < 1e-3);
+      assert.ok(traco && Math.abs(traco.t - (c.PAL.find((p) => p.txt === 'solução').ini + EC.RITMO.marcaDepois)) < 1e-3); // 0.11.0: o marca-texto entra 3 quadros depois da palavra
       assert.equal(chamadas.filter((x) => 'backgroundSize' in x.ate).length, 1); // só na palavra forte
       assert.ok(chamadas.filter((x) => 'opacity' in x.ate).every((x) => x.de.opacity === EC.RITMO.apagada && x.ate.opacity === 1));
       assert.equal(chamadas.filter((x) => 'color' in x.ate).length, risco ? 0 : 1); // com o marca-texto, a letra troca para ler sobre a faixa
@@ -1427,4 +1427,13 @@ test('conferir: o bloco de texto do cartão é medido pela tinta na faixa de cim
   assert.deepEqual(bloco(buf, w, h), { topo: y0 + 100, fim: y0 + 399 });
   assert.equal(bloco(Buffer.alloc(w * h, 240), w, h), null);
   assert.ok(ALTURA.max > 326 && ALTURA.max < 326 + 90); // entre 3 linhas (326 px medidos) e 4
+});
+
+test('escalonar (0.11.0): intervalo variado de cerca de 3 quadros, nunca igual duas vezes seguidas, e 6 quadros a mais antes do item-chave', () => {
+  const ts = EC.escalonar(6, 1, { chave: 4 });
+  const passos = ts.slice(1).map((t, k) => +(t - ts[k]).toFixed(3));
+  assert.equal(ts[0], 1);
+  assert.ok(passos.every((p) => p >= 0.08 - 1e-9 && p <= 0.32), passos.join(' '));
+  assert.ok(passos.every((p, k) => !k || p !== passos[k - 1]), passos.join(' '));
+  assert.ok(passos[3] >= 0.2 + 0.08, `respiro antes da chave: ${passos[3]}`);
 });

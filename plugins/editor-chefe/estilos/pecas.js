@@ -127,8 +127,8 @@
       caber(r, PECA.selo.w - 112 - 24 - 68, 0, 60);
       // o carimbo bate: cai de grande e inclinado e pousa em PECA.selo.pousa (o pico do som), com um tranco
       tl.fromTo(s, { opacity: 0, scale: 2.4, rotation: -18 }, { opacity: 1, scale: 1, rotation: -7, duration: PECA.selo.pousa, ease: "power4.in" }, p.t);
-      tl.to(s, { scale: 1.06, duration: 0.06, ease: "power2.out" }, p.t + PECA.selo.pousa);
-      tl.to(s, { scale: 1, duration: 0.14, ease: "power2.inOut" }, p.t + PECA.selo.pousa + 0.06);
+      tl.to(s, { scale: 1.06, duration: 0.13, ease: "power2.out" }, p.t + PECA.selo.pousa);
+      tl.to(s, { scale: 1, duration: 0.2, ease: "power2.inOut" }, p.t + PECA.selo.pousa + 0.13);
       tl.to(s, { opacity: 0, scale: 0.92, duration: 0.22, ease: "power2.in" }, p.sai);
     },
 
@@ -147,10 +147,10 @@
         tl.fromTo(tx, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: PECA.lista.escreve, ease: "none" }, p.escreve[k]);
         tl.to(fundo, { attr: { opacity: 1 }, duration: 0.12, ease: "none" }, p.marca[k]);
         tl.to(ck, { strokeDashoffset: 0, duration: 0.22, ease: "power2.out" }, p.marca[k]);
-        tl.fromTo(m, { scale: 1 }, { scale: 1.2, duration: 0.1, ease: "power2.out", immediateRender: false }, p.marca[k]);
-        tl.to(m, { scale: 1, duration: 0.16, ease: "power2.inOut" }, p.marca[k] + 0.1);
+        tl.fromTo(m, { scale: 1 }, { scale: 1.2, duration: 0.13, ease: "power2.out", immediateRender: false }, p.marca[k]);
+        tl.to(m, { scale: 1, duration: 0.2, ease: "power2.inOut" }, p.marca[k] + 0.13);
       });
-      tl.fromTo(card, { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power3.out" }, p.t);
+      tl.fromTo(card, { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: EC.MOV.pula }, p.t);
       tl.to(card, { opacity: 0, y: -20, duration: 0.22, ease: "power2.in" }, p.sai);
     },
 
@@ -166,8 +166,9 @@
       tl.fromTo(card, { opacity: 0, scale: 0.7, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(1.7)" }, p.t);
       // o cartão grande encolhe rumo ao canto e vira a pílula, que fica ali durante o capítulo (medidas no espaço do cartão, antes da escala)
       const meioY = p.y1 - (p.h * p.s) / 2, dx = (90 + pil.offsetWidth / 2 - 540) / p.s, dy = (p.pilulaY + 32 - meioY) / p.s;
-      tl.to(card, { x: dx, y: dy, scale: 0.2, opacity: 0, duration: 0.38, ease: "power3.in" }, g);
-      tl.fromTo(pil, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, g + 0.3);
+      tl.to(card, { x: dx, scale: 0.2, opacity: 0, duration: 0.38, ease: "power3.in" }, g);
+      tl.to(card, { y: dy, duration: 0.38, ease: "power2.in" }, g); // arco: a altura começa antes do lado
+      tl.fromTo(pil, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: EC.MOV.pulaForte }, g + 0.3);
       // com outra peça ou frase na faixa de cima, a pílula encolhe para só o número e volta depois
       for (const [a, b] of p.encolhe) {
         tl.to(pt, { maxWidth: 0, marginLeft: 0, opacity: 0, duration: 0.25, ease: "power2.inOut" }, a);
@@ -199,21 +200,21 @@
       svg(okc, "circle", `${id}-pronto-fundo`, { cx: 24, cy: 24, r: 23, fill: em(K.VERDE) });
       svg(okc, "path", `${id}-pronto-traco`, { d: "M14 25 L21 32 L35 17", fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" });
       ok.appendChild(novo("span", "", `${id}-pronto-texto`, "PRONTO"));
-      tl.fromTo(cha, { opacity: 0, scale: 0.6, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, p.t);
+      tl.fromTo(cha, { opacity: 0, scale: 0.6, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.33, ease: EC.MOV.pulaForte }, p.t);
       // a palavra acende: ganha a cor de destaque e um brilho em volta
       const a = p.t + Q.acende, L = em(K.LINHA, 0.3);
       tl.fromTo(pal, { backgroundColor: em(K.FORTE), color: em(K.TEXTO), boxShadow: `0 0 0 0px ${L}` }, { backgroundColor: em(K.LINHA), color: em(K.SOBRE_LINHA), boxShadow: `0 0 0 16px ${L}`, duration: 0.2, ease: "power2.out" }, a);
       tl.to(pal, { boxShadow: `0 0 0 6px ${L}`, duration: 0.3, ease: "power2.inOut" }, a + 0.2);
-      tl.fromTo(pal, { scale: 1 }, { scale: 1.12, duration: 0.1, ease: "power2.out", immediateRender: false }, a);
-      tl.to(pal, { scale: 1, duration: 0.2, ease: "power2.inOut" }, a + 0.1);
+      tl.fromTo(pal, { scale: 1 }, { scale: 1.12, duration: 0.13, ease: "power2.out", immediateRender: false }, a);
+      tl.to(pal, { scale: 1, duration: 0.27, ease: "power2.inOut" }, a + 0.13);
       // desce a notificação de mensagem e a barra enche até "pronto"
       tl.fromTo(no, { opacity: 0, y: -70 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, p.t + Q.notifica - 0.05);
-      tl.fromTo(ba, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, p.t + Q.enche[0] - 0.2);
+      tl.fromTo(ba, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, p.t + Q.enche[0] - 0.2);
       const dur = Q.enche[1] - Q.enche[0], conta = { v: 0 };
       tl.fromTo(cheia, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: "power1.inOut" }, p.t + Q.enche[0]);
       tl.fromTo(conta, { v: 0 }, { v: 100, duration: dur, ease: "power1.inOut", onUpdate: () => (pct.textContent = Math.round(conta.v) + "%") }, p.t + Q.enche[0]);
       tl.set(pct, { opacity: 0 }, p.t + Q.enche[1]);
-      tl.fromTo(ok, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, p.t + Q.enche[1]);
+      tl.fromTo(ok, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: EC.MOV.pulaForte }, p.t + Q.enche[1]);
       tl.to(corpo, { opacity: 0, y: -20, duration: 0.22, ease: "power2.in" }, p.sai);
     },
 
@@ -225,7 +226,8 @@
       else { img = corpo.appendChild(novo("img", "objeto-img", `${id}-img`)); img.src = p.arquivo; img.alt = p.objeto; }
       const sombra = corpo.appendChild(novo("div", "objeto-sombra", `${id}-sombra`));
       // entra com um pulo (back.out: passa do ponto e volta, perto de PECA.objeto.pousa) e boia de leve enquanto fica
-      tl.fromTo(img, { opacity: 0, y: 110, scale: 0.35 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(2.4)" }, p.t);
+      tl.fromTo(img, { opacity: 0, y: 110, scale: 0.35 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: EC.MOV.pulaForte }, p.t);
+      tl.fromTo(img, { x: -50 }, { x: 0, duration: 0.42, ease: "power2.out" }, p.t); // arco: lado e altura com curvas diferentes
       tl.fromTo(sombra, { opacity: 0, scaleX: 0.3 }, { opacity: 0.55, scaleX: 1, duration: 0.42, ease: "power2.out" }, p.t);
       const boia = p.sai - p.t - 0.45;
       if (boia > 0.4) tl.to(img, { y: -10, duration: boia / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, p.t + 0.45);
@@ -254,12 +256,12 @@
         const o = corpo.appendChild(novo("div", "app-orbita", `${id}-orbita-${k + 1}`));
         o.style.setProperty("--a", 90 + (360 * k) / n);
         giram.push(o);
-        if (outros[k]) tl.fromTo(ladrilho(o, outros[k], 104, `${id}-app-${k + 2}`), { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, outros[k].t);
-        else tl.fromTo(o.appendChild(novo("div", "app-ponto", `${id}-ponto-${k + 1}`)), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "none" }, p.t + 0.2);
+        if (outros[k]) tl.fromTo(ladrilho(o, outros[k], 104, `${id}-app-${k + 2}`), { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: EC.MOV.pulaForte }, outros[k].t);
+        else tl.fromTo(o.appendChild(novo("div", "app-ponto", `${id}-ponto-${k + 1}`)), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, p.t + 0.2);
       }
-      giram.forEach((o, k) => tl.fromTo(o, { "--a": 90 + (360 * k) / n }, { "--a": 90 + (360 * k) / n + 120, duration: Math.max(0.1, p.sai - p.t), ease: "none" }, p.t));
+      giram.forEach((o, k) => tl.fromTo(o, { "--a": 90 + (360 * k) / n }, { "--a": 90 + (360 * k) / n + 120, duration: Math.max(0.1, p.sai - p.t), ease: "sine.inOut" }, p.t));
       tl.fromTo(anel, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, p.t);
-      tl.fromTo(t0, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)" }, p.apps[0].t);
+      tl.fromTo(t0, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: EC.MOV.pulaForte }, p.apps[0].t);
       tl.to(corpo, { opacity: 0, scale: 0.9, duration: 0.22, ease: "power2.in" }, p.sai);
     },
 
@@ -274,7 +276,7 @@
       img.alt = "print";
       img.setAttribute("data-layout-allow-overflow", ""); // o print cresce 5% devagar dentro da janela, de propósito
       tl.fromTo(w, { opacity: 0, scale: 0.82, y: 50 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "power3.out" }, p.t);
-      tl.fromTo(img, { scale: 1 }, { scale: 1.05, duration: Math.max(0.1, p.sai - p.t), ease: "none" }, p.t);
+      tl.fromTo(img, { scale: 1 }, { scale: 1.05, duration: Math.max(0.1, p.sai - p.t), ease: "sine.inOut" }, p.t);
       tl.to(w, { opacity: 0, scale: 0.94, duration: 0.22, ease: "power2.in" }, p.sai);
     },
 
@@ -292,12 +294,13 @@
       });
       const c = e.appendChild(novo("div", "esquema-meio", `${id}-meio`)).appendChild(novo("div", "esquema-centro", `${id}-centro`));
       caber(c.appendChild(novo("div", "esquema-centro-texto", `${id}-centro-texto`, p.centro)), 242, 130, 24); // palavra longa encolhe, não quebra no meio
-      tl.fromTo(c, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(2)" }, p.t);
+      tl.fromTo(c, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.38, ease: EC.MOV.pulaForte }, p.t);
+      const entram = EC.escalonar(vagas.length, p.t + 0.15, { passo: 0.08 });
       vagas.forEach(({ v, ch, l }, k) => {
-        tl.fromTo(v, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, p.t + 0.15 + 0.06 * k);
+        tl.fromTo(v, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, entram[k]);
         // a linha sai do centro quando a vaga é dita e a vaga se preenche quando a linha chega (PECA.esquema.liga, o pico do som)
         tl.to(l, { strokeDashoffset: 0, duration: PECA.esquema.liga, ease: "power2.inOut" }, p.batidas[k]);
-        tl.fromTo(ch, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, p.batidas[k] + PECA.esquema.liga);
+        tl.fromTo(ch, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.27, ease: EC.MOV.pula }, p.batidas[k] + PECA.esquema.liga);
       });
       tl.to(e, { opacity: 0, duration: 0.22, ease: "power2.in" }, p.sai);
     },
@@ -330,7 +333,7 @@
       const el = host.appendChild(novo("div", g.chave ? "palavra chave" : "palavra", `palavra-${i + 1}`)), s = el.appendChild(novo("span", "", `palavra-${i + 1}-texto`, g.txt));
       s.dataset.t = g.txt;
       caber(el, larg, 0, 70);
-      if (g.chave) tl.fromTo(el, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(3)" }, g.ini);
+      if (g.chave) tl.fromTo(el, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.27, ease: EC.MOV.pulaForte }, g.ini);
       else tl.fromTo(el, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.08, ease: "power2.out" }, g.ini);
       // sai do layout, e não só fica transparente: na gravação rápida da HyperFrames (vídeo de 900 quadros ou mais) a palavra
       // que cresceu com scale ficava numa camada própria com a pintura velha, e aparecia por trás da seguinte

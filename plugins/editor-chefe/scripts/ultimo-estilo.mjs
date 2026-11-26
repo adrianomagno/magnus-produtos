@@ -19,7 +19,7 @@ const lista = (s) => Object.fromEntries([...s.matchAll(/^(\d+)\. \*\*([^*]+)\*\*
 export const ESTILOS = lista(secao("Estilos")), CAPAS = lista(secao("Capas"));
 // O que cada estilo pergunta (catálogo e passo 2 da SKILL): efeitos e capa nos de 1 a 5, de 7 a 9, 11 e 12; aproximação em todo
 // estilo com gravação menos o Corte seco; cor e ruído em todo estilo com gravação; identidade só na Palavra-chave
-const COM_CAPA = (e) => !["caixinha-pergunta", "motion-narrado"].includes(e);
+const COM_CAPA = (e) => !["caixinha-pergunta", "motion-narrado", "cena-ilustrada", "caso-de-cliente"].includes(e);
 const GRAVADO = (e) => e !== "motion-narrado";
 const APROXIMA = (e) => GRAVADO(e) && e !== "corte-seco-zoom";
 const IDENTIDADES = ["keynote", "stomp"];
@@ -30,9 +30,12 @@ export function normalizar(s) {
   if (!ESTILOS[e]) return null;
   const o = { estilo: e };
   if (e === "palavra-chave") { if (!IDENTIDADES.includes(s.identidade)) return null; o.identidade = s.identidade; }
-  if (COM_CAPA(e)) {
-    if (typeof s.efeitos !== "boolean" || !(s.capa === null || CAPAS[s.capa])) return null;
+  if (COM_CAPA(e) || e === "caso-de-cliente" || e === "cena-ilustrada") { // guardam os efeitos, mas não levam capa (o gancho, ou a cena de cima, é a capa)
+    if (typeof s.efeitos !== "boolean") return null;
     o.efeitos = s.efeitos;
+  }
+  if (COM_CAPA(e)) {
+    if (!(s.capa === null || CAPAS[s.capa])) return null;
     o.capa = s.capa;
   }
   if (GRAVADO(e)) {

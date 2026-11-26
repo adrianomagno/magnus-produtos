@@ -18,10 +18,12 @@ test.after(() => rmSync(raiz, { recursive: true, force: true }));
 const editor = (nome) => { const e = join(raiz, nome), v = join(e, '2026-10-24-video'); mkdirSync(v, { recursive: true }); return [e, v]; };
 const node = (...a) => spawnSync(process.execPath, [SCRIPT, ...a], { encoding: 'utf8' });
 
-test('o catálogo dá os 12 estilos e as 3 capas com número e nome', () => {
+test('o catálogo dá os 14 estilos e as 3 capas com número e nome', () => {
   assert.deepEqual(ESTILOS['legenda-viva'], { n: 1, nome: 'Legenda viva' });
   assert.deepEqual(ESTILOS['motion-narrado'], { n: 10, nome: 'Motion narrado' });
-  assert.equal(Object.keys(ESTILOS).length, 12);
+  assert.equal(Object.keys(ESTILOS).length, 14);
+  assert.deepEqual(ESTILOS['cena-ilustrada'], { n: 13, nome: 'Cena ilustrada' });
+  assert.deepEqual(ESTILOS['caso-de-cliente'], { n: 14, nome: 'Caso de cliente' });
   assert.deepEqual(ESTILOS.papelaria, { n: 12, nome: 'Papelaria' });
   assert.deepEqual(ESTILOS['destaques-tipograficos'], { n: 11, nome: 'Destaques tipográficos' });
   assert.deepEqual(Object.keys(CAPAS), ['faixa', 'manchete', 'editorial']);
