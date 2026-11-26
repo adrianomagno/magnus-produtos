@@ -114,3 +114,9 @@ test('borrão do borrar.json: a área some só no tempo dela, o resto do quadro 
     assert.equal(fonte(join(d, 'original.mp4')).borradas, 0, 'sem o arquivo, sem borrão');
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+test('ehHdr: HLG e PQ com vírgula, espaço ou quebra de linha (saída do ffprobe no Windows)', async () => {
+  const { ehHdr } = await import('../plugins/editor-chefe/scripts/fonte.mjs');
+  for (const v of ['arib-std-b67', 'arib-std-b67,', 'arib-std-b67,\r\n', ' smpte2084 \n', 'smpte2084,']) assert.equal(ehHdr(v), true, v);
+  for (const v of ['bt709', 'bt709,', '', 'unknown', 'arib-std-b67x']) assert.equal(ehHdr(v), false, v);
+});

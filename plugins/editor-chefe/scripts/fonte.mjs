@@ -105,11 +105,15 @@ export function lerBorrar(arq) {
   return j.areas;
 }
 
+// Chamado de 14/11/2026: no Windows o ffprobe devolve "arib-std-b67," (vírgula no fim); comparar a saída inteira deixava o HLG do
+// iPhone passar como SDR e o render perdia legenda e capa. Vale qualquer pedaço da saída ser HLG ou PQ.
+export const ehHdr = (saida) => String(saida).split(/[\s,]+/).some((v) => v === "arib-std-b67" || v === "smpte2084");
+
 export function filtros(arq, { cor, ruido, borrar } = {}) {
   if (cor != null && !Object.hasOwn(CORES, cor)) throw new Error(`fonte: o visual de cor "${cor}" não existe. Use: ${Object.keys(CORES).join(", ")}.`);
   const p = spawnSync(ffprobe(), ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", arq], { encoding: "utf8", timeout: TEMPO_MAX });
   if (p.error || p.status !== 0) throw new Error(`fonte: não consegui ler o vídeo ${arq}.`);
-  const hdr = ["arib-std-b67", "smpte2084"].includes(p.stdout.trim());
+  const hdr = ehHdr(p.stdout);
   const vf = ["scale=w=min(iw\\,1920):h=min(ih\\,1920):force_original_aspect_ratio=decrease:force_divisible_by=2"];
   if (hdr) vf.push(HDR_SDR);
   if (borrar?.length) vf.push(borrao(borrar));

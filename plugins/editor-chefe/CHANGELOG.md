@@ -2,6 +2,10 @@
 
 A versão mais nova fica no alto. Datas no formato ano-mês-dia.
 
+## 0.11.1 (2026-11-26)
+
+- **Vídeo de iPhone (HDR) no Windows.** O ffprobe do Windows devolve o formato de cor com uma vírgula no fim, e o Editor Chefe não reconhecia o HDR do iPhone: a fonte saía com a marcação de HDR e o render perdia legenda e capa. Agora ele reconhece o HDR com ou sem vírgula e converte para cor comum antes do render, sem precisar converter o vídeo à mão.
+
 ## 0.11.0 (2026-11-25)
 
 - **Estilo 13, Cena ilustrada (com gravação).** A tela dividida do Motion dividido com outro nível de animação: a pessoa grande embaixo e, em cima, cenas ilustradas desenhadas para aquele vídeo, uma para cada trecho da fala, mostrando o que está sendo dito, em HTML, SVG e animação, sem gerador de imagem. Em um ou dois trechos, a cena toma a tela inteira no meio do vídeo (o quadro de cima cresce até a tela toda) e depois volta para o rosto. Cada cena tem um momento numa palavra da fala, com impacto, e batidas com ação secundária; a troca de cena é uma cortina e cada cena aproxima 4%. Legenda dos estilos divididos, com o traço na palavra do momento. O estilo é um processo de direção de arte: briefing de diretor com a divisão da fala em cenas, três quadros parados (o fiel, outra luz e outra composição) mostrados ao dono antes de animar, regras de movimento com número e autocrítica numa folha de 12 quadros com nota de 0 a 10, refazendo o que ficar abaixo de 8. O exemplo do plugin é uma fala sobre contrato em quatro cenas. O montador recusa a cena com aleatório sem semente, com arquivo da internet ou com vídeo e áudio dentro.
