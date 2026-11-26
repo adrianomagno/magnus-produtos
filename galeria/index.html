@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor Chefe: estilos e capas</title>
-<meta name="description" content="Os doze estilos de edição do Editor Chefe, três deles de tela dividida, um sem gravação e dois animados pela fala, e as três capas de gancho. Escolha pelo número na conversa com o Claude.">
+<meta name="description" content="Os catorze estilos de edição do Editor Chefe, três deles de tela dividida, um sem gravação, dois animados pela fala, a cena ilustrada sobre a gravação e o caso de cliente, e as três capas de gancho. Escolha pelo número na conversa com o Claude.">
 <style>
   :root {
     --fundo: #f4f3f0;
@@ -68,7 +68,7 @@
 <body>
 <main>
   <h1>Editor Chefe: estilos e capas</h1>
-  <p class="abertura">Na conversa com o Claude, você escolhe o estilo do seu vídeo pelo número. São doze: os seis abaixo, os três de <a href="#tela-dividida">tela dividida</a>, um <a href="#sem-gravacao">sem gravação</a> e dois <a href="#animado-pela-fala">animados pela fala</a>, mais abaixo. Nos estilos de 1 a 5, de 7 a 9, 11 e 12, você ainda pode pôr um gancho de capa nos primeiros segundos: veja as <a href="#capas">três capas</a> no fim da página. No 6, a própria caixinha faz esse papel. Personagens fictícias criadas por inteligência artificial.</p>
+  <p class="abertura">Na conversa com o Claude, você escolhe o estilo do seu vídeo pelo número. São catorze: os seis abaixo, os três de <a href="#tela-dividida">tela dividida</a>, um <a href="#sem-gravacao">sem gravação</a>, dois <a href="#animado-pela-fala">animados pela fala</a>, a <a href="#cena-ilustrada">cena ilustrada</a> e o <a href="#caso-de-cliente">caso de cliente</a>, mais abaixo. Nos estilos de 1 a 5, de 7 a 9, 11 e 12, você ainda pode pôr um gancho de capa nos primeiros segundos: veja as <a href="#capas">três capas</a> no fim da página. No 6, a própria caixinha faz esse papel. Personagens fictícias criadas por inteligência artificial.</p>
   <ol>
     <li>
       <video src="legenda-viva.mp4" poster="legenda-viva.jpg" autoplay muted loop playsinline preload="metadata" width="540" height="960" aria-label="Amostra do estilo Legenda viva"></video>
@@ -152,8 +152,32 @@
   </ol>
   <p class="rodape">Amostras sem som (a do 11 inteira, a do 12 com 8 segundos), com as mesmas personagens fictícias: a dos estilos 1 a 3 no 11 e a dos estilos 4, 5 e 7 a 9 no 12.</p>
 
+  <h2 class="secao" id="cena-ilustrada">Cena ilustrada</h2>
+  <p class="abertura">Com a sua gravação, na tela dividida: você grande embaixo e, em cima, cenas ilustradas desenhadas só para aquele vídeo, uma para cada trecho da fala, mostrando o que você está dizendo. Em um ou dois momentos, a cena toma a tela inteira e depois volta para você. Antes de animar, você escolhe entre três quadros parados da cena.</p>
+  <ol>
+    <li>
+      <video id="amostra-cena-ilustrada" src="cena-ilustrada.mp4" poster="cena-ilustrada.jpg" autoplay muted loop playsinline preload="metadata" width="540" height="960" aria-label="Amostra do estilo Cena ilustrada"></video>
+      <button type="button" class="som" aria-controls="amostra-cena-ilustrada" aria-pressed="false">Ligar o som</button>
+      <h2><span class="num">13</span> Cena ilustrada</h2>
+      <p class="linha">cenas desenhadas para o que você fala (aqui: a mão que assina e o carimbo de multa, a lupa na letra miúda, a porta presa pela corrente em tela cheia, o check na cláusula), cada uma com um momento na palavra da fala, luz, camadas e ação secundária; a legenda dos estilos de tela dividida embaixo.</p>
+    </li>
+  </ol>
+  <p class="rodape">Amostra inteira, com som: toque em Ligar o som. Personagem, marca e cenas fictícios; cada vídeo ganha as suas cenas.</p>
+
+  <h2 class="secao" id="caso-de-cliente">Caso de cliente</h2>
+  <p class="abertura">Para depoimento, caso de cliente ou conversa gravada: o vídeo abre com o trecho mais forte, a frase do problema em cima, e conta o caso em cartões.</p>
+  <ol>
+    <li>
+      <video id="amostra-caso-de-cliente" src="caso-de-cliente.mp4" poster="caso-de-cliente.jpg" autoplay muted loop playsinline preload="metadata" width="540" height="960" aria-label="Amostra do estilo Caso de cliente"></video>
+      <button type="button" class="som" aria-controls="amostra-caso-de-cliente" aria-pressed="false">Ligar o som</button>
+      <h2><span class="num">14</span> Caso de cliente</h2>
+      <p class="linha">o trecho mais forte repetido no começo com a frase do problema, quem fala e o que faz, tarja de nome de telejornal, cartões na largura toda, com lista que ganha o check no instante de cada item; tudo em 1,1x, com o tom da voz preservado.</p>
+    </li>
+  </ol>
+  <p class="rodape">Amostra inteira, com som: toque em Ligar o som. Personagem, nome e marca fictícios.</p>
+
   <h2 class="secao" id="capas">Capas</h2>
-  <p class="abertura">O gancho de capa é uma frase curta, de até 8 palavras, escrita na tela nos primeiros 3 segundos do vídeo, por cima da imagem. Vale para os estilos de 1 a 5, de 7 a 9, 11 e 12 e é opcional (no 6, a caixinha já é a capa; no 10, a primeira palavra-chave). Na conversa com o Claude, você escolhe a capa pelo número, e a palavra forte da frase ganha destaque.</p>
+  <p class="abertura">O gancho de capa é uma frase curta, de até 8 palavras, escrita na tela nos primeiros 3 segundos do vídeo, por cima da imagem. Vale para os estilos de 1 a 5, de 7 a 9, 11 e 12 e é opcional (no 6, a caixinha já é a capa; no 10, a primeira palavra-chave; no 13, a primeira cena; no 14, o trecho repetido com a frase do problema). Na conversa com o Claude, você escolhe a capa pelo número, e a palavra forte da frase ganha destaque.</p>
   <ol>
     <li>
       <img src="capa-1-faixa.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Capa Faixa: tarja na cor de destaque no topo, com a frase Emagrecer é só comer menos? em letras maiúsculas, e o vídeo logo abaixo">
