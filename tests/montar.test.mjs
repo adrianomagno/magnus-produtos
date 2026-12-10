@@ -968,7 +968,7 @@ test('caixinha: sem queixo no escolhas.json, ele sai do rosto.json; rosto baixo 
   try {
     montar(dir, (m) => avisos.push(m));
     const html = readFileSync(join(dir, 'index.html'), 'utf8'), c = caixinhaDe(html);
-    assert.deepEqual([c.lugar, c.topo, c.fim, c.legenda], ['alto', 170, 820, 1180]);
+    assert.deepEqual([c.lugar, c.topo, c.fim, c.legenda], ['alto', 300, 820, 1180]);
     assert.match(html, /#legenda \{ position: absolute; left: 90px; right: 90px; top: 1180px; height: 200px; \}/);
     assert.match(avisos.join('\n'), /caixinha .* foi para o alto/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -1019,9 +1019,9 @@ test('destaques: cada frase vira as palavras da fala, a palavra-chave e o instan
   r.destaques.forEach((x) => assert.equal(x.t, +PAL_ED[x.de].ini.toFixed(3)));
   assert.equal(r.destaques[0].sai, +(PAL_ED[r.destaques[1].de].ini - 0.35).toFixed(3)); // a seguinte vem antes de 1,5 s
   assert.equal(r.destaques[1].sai, 8.2); // a última fica até o fim do vídeo (menos de 1,5 s depois)
-  // sem rastro do rosto: o vídeo não aproxima e a faixa é fixa, de 240 a 640 px; a conferência recebe a faixa com o tempo da frase
+  // sem rastro do rosto: o vídeo não aproxima e a faixa é fixa, de 300 a 700 px; a conferência recebe a faixa com o tempo da frase
   assert.deepEqual([r.z, r.abre], [1, []]);
-  assert.deepEqual(r.faixas.map((f) => [f.y0, f.y1, f.x0, f.x1]), [[240, 640, 90, 990], [240, 640, 90, 990]]);
+  assert.deepEqual(r.faixas.map((f) => [f.y0, f.y1, f.x0, f.x1]), [[300, 700, 90, 990], [300, 700, 90, 990]]);
   r.faixas.forEach((f, i) => assert.deepEqual([f.de, f.ate], [+(r.destaques[i].t - 0.15).toFixed(3), +(r.destaques[i].sai + 0.25).toFixed(3)]));
   assert.match(r.faixas[0].nome, /a frase em destaque "Se a dúvida chega"/);
 });
@@ -1030,9 +1030,9 @@ test('destaques: sem moldura, a frase fica acima da cabeça se ali couber inteir
   const f = ['a *solução* sai antes do almoço'], plano = (caixa, avisos = [], extra = {}) => planoDestaques(f, PAL_ED, { total: 8.2, caixa, ...extra }, (m) => avisos.push(m));
   const baixa = plano(cabeca(700));
   assert.deepEqual([baixa.z, baixa.destaques[0].lado, baixa.destaques[0].y1, baixa.abre, baixa.semLegenda], [1, 'cima', 670, [], []]); // cabeça baixa: o vídeo fica como foi gravado, e a legenda também
-  // cabeça em 450: os 540 px acima dela (240 + 270 + 30) pedem 1,2; um ponto y vai para y * 1,2
-  const media = plano(cabeca(450));
-  assert.deepEqual([media.z, media.destaques[0].lado, media.destaques[0].y1, media.semLegenda], [1.2, 'cima', 510, []]);
+  // cabeça em 500: os 600 px acima dela (300 + 270 + 30) pedem 1,2; um ponto y vai para y * 1,2
+  const media = plano(cabeca(500));
+  assert.deepEqual([media.z, media.destaques[0].lado, media.destaques[0].y1, media.semLegenda], [1.2, 'cima', 570, []]);
   assert.deepEqual(media.abre, [[+(media.destaques[0].t - 0.4).toFixed(3), +Math.min(8.2, media.destaques[0].sai + 0.25).toFixed(3)]]);
   // a frase em duas linhas cheias precisa de 270 px: em vídeo já ampliado (até 1,15) ou com o queixo segurando a aproximação
   // (rosto de 600 px, queixo em 1200: 1290 / 1200), não cabe em cima; vai para logo abaixo do queixo, sem aproximar
@@ -1043,7 +1043,7 @@ test('destaques: sem moldura, a frase fica acima da cabeça se ali couber inteir
   }
   // a selfie comum (alto da cabeça em 110, queixo em 485) e a cabeça cortada no alto: a frase encosta 30 px abaixo do
   // queixo (nunca acima de 240, o cabeçalho do Instagram), sem aviso
-  for (const [topo, y0] of [[110, 515], [-200, 240]]) {
+  for (const [topo, y0] of [[110, 515], [-200, 300]]) {
     const avisos = [], alta = plano(cabeca(topo), avisos), d = alta.destaques[0];
     assert.deepEqual([alta.z, alta.abre, d.lado, d.y0, d.y1], [1, [], 'baixo', y0, y0 + 270], String(topo));
     assert.deepEqual(avisos, []);
@@ -1053,13 +1053,13 @@ test('destaques: sem moldura, a frase fica acima da cabeça se ali couber inteir
   assert.deepEqual([miuda.destaques[0].lado, miuda.destaques[0].y0, miuda.destaques[0].y1], ['baixo', 1500, 1650]);
   assert.match(avisos.join('\n'), /ficou apertada embaixo do queixo/);
   // a cabeça que sobe durante a frase puxa a faixa para cima; fora dela, não conta
-  const sobe = plano((t) => [540, (t > 5.5 && t < 6.5 ? 560 : 700) + 225, 300, 300]);
-  assert.deepEqual([sobe.z, sobe.destaques[0].y1], [1, 530]);
+  const sobe = plano((t) => [540, (t > 5.5 && t < 6.5 ? 630 : 700) + 225, 300, 300]);
+  assert.deepEqual([sobe.z, sobe.destaques[0].y1], [1, 600]);
   const antes = plano((t) => [540, (t < 1 ? 300 : 700) + 225, 300, 300]); // alta em menos de 15% do vídeo: não aproxima
   assert.deepEqual([antes.z, antes.destaques[0].y1], [1, 670]);
   // alta em 24% do vídeo: aproxima para ela (o queixo, 85º percentil em 1075, segura em 1,2), e a faixa vai ao máximo
   const muito = plano((t) => [540, (t < 2 ? 300 : 700) + 225, 300, 300]);
-  assert.deepEqual([muito.z, muito.destaques[0].y1], [1.2, 760]);
+  assert.deepEqual([muito.z, muito.destaques[0].y1], [1.2, 810]);
 });
 
 test('destaques: nenhum plano descobre borda do vídeo; escala de 1 para cima, ancorada no alto, sem deslocamento, e nada cobre o rosto aproximado', () => {
@@ -1091,8 +1091,8 @@ test('destaques: nenhum plano descobre borda do vídeo; escala de 1 para cima, a
       const [a, b] = [f.de + 0.15, f.ate - 0.25];
       assert.ok(f.legenda && !r.semLegenda.some(([x, y]) => x < b && y > a), `${caso} ${f.nome}: a legenda saiu durante a janela`);
       if (f.legendaY == null) assert.ok(f.y1 <= 1310 || f.y0 >= 1480, `${caso} ${f.nome}: a janela cobre a legenda (${f.y0} a ${f.y1})`);
-      else { // a janela embaixo do queixo: a legenda sobe, entre 240 e 20 px acima da cabeça em todo instante dela, sem tocar a janela
-        assert.ok(f.legendaY >= 240 && f.legendaY + 170 <= f.y0, `${caso} legenda no alto em ${f.legendaY}, janela em ${f.y0}`);
+      else { // a janela embaixo do queixo: a legenda sobe, entre 300 e 20 px acima da cabeça em todo instante dela, sem tocar a janela
+        assert.ok(f.legendaY >= 300 && f.legendaY + 170 <= f.y0, `${caso} legenda no alto em ${f.legendaY}, janela em ${f.y0}`);
         for (let t = f.de; t <= f.ate; t += 0.1) { const c = caixa(t), s = r.abre.some(([x, y]) => t >= x && t <= y + 0.45) ? r.z : 1; assert.ok((c[1] - 0.75 * c[3]) * s - (f.legendaY + 170) >= 20 - 1e-9, `${caso} legenda a menos de 20 px da cabeça em ${t.toFixed(1)} s`); }
       }
       for (const p of PAL_ED.filter((x) => x.ini >= a && x.ini < b)) assert.ok(grupos.some((g) => g.ini <= p.ini && g.sai > p.ini), `${caso} "${p.txt}" sem legenda na janela`);
@@ -1101,6 +1101,7 @@ test('destaques: nenhum plano descobre borda do vídeo; escala de 1 para cima, a
     // peça; quando a pessoa ocupa o quadro todo, o montador avisa que ficou apertada
     if (avisos.some((m) => /apertada/.test(m))) continue;
     for (const f of r.faixas) for (let t = f.de + 0.15; t <= f.ate - 0.25; t += 0.1) {
+      if (r.abre.some(([a]) => t >= a && t < a + 0.4)) continue; // a aproximação ainda está subindo (0,4 s): o rosto está entre 1 e z
       const [cx, cy, w, hh] = caixa(t), s = r.abre.some(([a, b]) => t >= a + 0.4 && t <= b) ? r.z : 1;
       const x0 = 540 + (cx - w / 2 - 540) * s, x1 = 540 + (cx + w / 2 - 540) * s, y0 = (cy - hh / 2) * s, y1 = (cy + hh / 2) * s;
       assert.ok(f.x1 <= x0 || f.x0 >= x1 || f.y1 <= y0 || f.y0 >= y1, `${caso} ${f.nome} em ${t.toFixed(1)} s: faixa ${[f.y0, f.y1]} e rosto ${[Math.round(y0), Math.round(y1)]}`);
@@ -1143,7 +1144,7 @@ test('destaques: o montador lê o rosto.json e grava a faixa de cada frase; a co
     const z = zonas(html, 8.2), frase = z.filter((a) => /frase em destaque/.test(a.nome));
     assert.equal(z[0].nome, 'a legenda'); // a legenda de uma palavra, do molde
     assert.deepEqual([z[0].y0, z[0].y1], [1310, 1480]);
-    assert.deepEqual(frase.map((a) => [a.y0, a.y1, a.de, a.ate]), D.faixas.map((f) => [240, 645, f.de, f.ate]));
+    assert.deepEqual(frase.map((a) => [a.y0, a.y1, a.de, a.ate]), D.faixas.map((f) => [300, 645, f.de, f.ate]));
     const meio = (D.destaques[1].t + D.destaques[1].sai) / 2;
     assert.equal(cobre({ x: 540, y: 500, w: 300, h: 300 }, meio, z).length, 1, 'rosto que subiu para baixo da frase');
     assert.equal(cobre({ x: 540, y: 900, w: 300, h: 300 }, meio, z).length, 0, 'rosto abaixo da frase');
@@ -1183,15 +1184,15 @@ test('destaques: o molde põe cada palavra no instante dela, a legenda de uma pa
 });
 
 test('destaques: o vídeo só aproxima para a frase depois do gancho de capa, e a aproximação no rosto que cai com ela fica de fora, com aviso', () => {
-  const dir = comRosto('destaques-tipograficos', { capa: CAPA, aproximar: ['a solução sai'] }, [540, 675, 300, 300]), avisos = []; // cabeça em 450
+  const dir = comRosto('destaques-tipograficos', { capa: CAPA, aproximar: ['a solução sai'] }, [540, 725, 300, 300]), avisos = []; // cabeça em 500
   try {
     montar(dir, (m) => avisos.push(m));
     const html = readFileSync(join(dir, 'index.html'), 'utf8'), D = lerD(dir);
-    assert.equal(D.z, 1.2); // 540 px acima da cabeça (240 + 270 + 30) / 450
+    assert.equal(D.z, 1.2); // 600 px acima da cabeça (300 + 270 + 30) / 500
     assert.match(html, /\.capa-trecho \{[^}]*transform: translateY\(var\(--desce, 0px\)\); \}/); // sem --desce no molde: a capa fica no vídeo fechado
     assert.doesNotMatch(html, /setProperty\("--desce"/);
     assert.ok(D.abre.every(([a]) => a >= 3), JSON.stringify(D.abre));
-    assert.ok(D.destaques.every((x) => x.y1 === 450 * 1.2 - 30), JSON.stringify(D.destaques));
+    assert.ok(D.destaques.every((x) => x.y1 === 500 * 1.2 - 30), JSON.stringify(D.destaques));
     assert.equal(D.aproximar, undefined);
     assert.match(avisos.join('\n'), /a aproximação em [\d,]+ s cai com uma frase ou peça acima da cabeça \(o vídeo já está aproximado para ela ali\)/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -1365,9 +1366,9 @@ test('os estilos 4, 5, 7, 8 e 9 montam o título pela fala; a letra dos cartões
   const molde = (n) => readFileSync(new URL(`../plugins/editor-chefe/estilos/${n}.html`, import.meta.url), 'utf8');
   for (const n of ['painel-escuro', 'editorial-claro', 'painel-escuro-dividido', 'editorial-claro-dividido', 'motion-dividido']) assert.match(molde(n), /EC\.fraseNaFala\(tl, (tit|frase), c\.titulo, C, ini, fim/, n);
   assert.doesNotMatch(molde('papelaria'), /fraseNaFala/);
-  assert.match(molde('editorial-claro-dividido'), /\.tit \{ [^\n]*font-size: 84px/);
+  assert.match(molde('editorial-claro-dividido'), /\.tit \{ [^\n]*font-size: 70px/);
   assert.match(molde('editorial-claro'), /\.tit \{ [^\n]*font-size: 84px/);
-  assert.match(molde('painel-escuro-dividido'), /\.tit \{ [^\n]*font-size: 120px/);
+  assert.match(molde('painel-escuro-dividido'), /\.tit \{ [^\n]*font-size: 104px/);
   assert.match(molde('painel-escuro'), /\.tit \{ [^\n]*font-size: 88px/);
 });
 
@@ -1423,10 +1424,10 @@ test('cobrirFala: nenhum cartão automático termina em artigo, preposição, co
 
 test('conferir: o bloco de texto do cartão é medido pela tinta na faixa de cima', () => {
   const { y0, y1 } = ALTURA, w = 1080, h = y1 - y0, buf = Buffer.alloc(w * h, 240);
-  for (let y = 100; y < 400; y++) for (let x = 100; x < 400; x++) buf[y * w + x] = 40; // 300 px de letra escura
-  assert.deepEqual(bloco(buf, w, h), { topo: y0 + 100, fim: y0 + 399 });
+  for (let y = 100; y < 300; y++) for (let x = 100; x < 400; x++) buf[y * w + x] = 40; // 200 px de letra escura
+  assert.deepEqual(bloco(buf, w, h), { topo: y0 + 100, fim: y0 + 299 });
   assert.equal(bloco(Buffer.alloc(w * h, 240), w, h), null);
-  assert.ok(ALTURA.max > 326 && ALTURA.max < 326 + 90); // entre 3 linhas (326 px medidos) e 4
+  assert.ok(ALTURA.max > 270 && ALTURA.max < 270 + 80); // entre 3 linhas (uns 270 px, letra de 70 px) e 4
 });
 
 test('escalonar (0.11.0): intervalo variado de cerca de 3 quadros, nunca igual duas vezes seguidas, e 6 quadros a mais antes do item-chave', () => {

@@ -221,28 +221,28 @@ test('peças: uma de cada vez na faixa de cima; a que entra antes de a anterior 
   // com a pílula do capítulo na tela, ela encolhe para só o número enquanto cada peça ou frase passa, e quem passa fica
   // com até 772 px de largura, centrado (de 154 a 926), sem encostar nela
   const cap = r.pecas[2], faixa = (nome) => r.faixas.find((f) => f.nome.startsWith(nome));
-  assert.equal(faixa('a peça 1').y0, 640 - Math.round(EC.alturaPeca(r.pecas[0]) * r.pecas[0].s)); // sem rastro do rosto: faixa fixa, de 240 a 640
+  assert.equal(faixa('a peça 1').y0, 700 - Math.round(EC.alturaPeca(r.pecas[0]) * r.pecas[0].s)); // sem rastro do rosto: faixa fixa, de 300 a 700
   const depois = r.faixas.filter((f) => f.de > cap.pilula[0] && !/pílula/.test(f.nome));
   assert.equal(depois.length, 3); // o Comenta, o objeto e a frase
-  assert.ok(depois.every((f) => f.x0 >= 154 && f.x1 <= 926 && f.y0 >= 240), JSON.stringify(depois));
+  assert.ok(depois.every((f) => f.x0 >= 154 && f.x1 <= 926 && f.y0 >= 300), JSON.stringify(depois));
   assert.deepEqual(cap.encolhe, depois.map((f) => [f.de, f.ate]));
   assert.deepEqual(r.destaques[0].x, [154, 926]);
-  assert.deepEqual(faixa('a pílula do capítulo 1'), { nome: 'a pílula do capítulo 1', y0: 240, y1: 304, x0: 90, x1: 200 + 19 * 'o contrato'.length, de: cap.pilula[0], ate: +(cap.pilula[1] + 0.25).toFixed(3) });
+  assert.deepEqual(faixa('a pílula do capítulo 1'), { nome: 'a pílula do capítulo 1', y0: 300, y1: 364, x0: 90, x1: 200 + 19 * 'o contrato'.length, de: cap.pilula[0], ate: +(cap.pilula[1] + 0.25).toFixed(3) });
 });
 
 test('peças: com a cabeça alta, o vídeo aproxima até o teto ou até o queixo chegar perto da legenda; sem lugar em cima para a peça inteira, ela vai para logo abaixo do queixo', () => {
   const pecas = lerPecas([PECAS[0]], null), cabeca = (topo) => () => [540, topo + 225, 300, 300]; // rosto de 300 px
-  // alto da cabeça em 450: só com frases bastam 540 px (1,2); com peças o alvo é 630 (240 + 360 + 30), e o teto segura em 1,25
-  const so = planoDestaques(['o juiz *reprova*'], PAL, { total: TOTAL, caixa: cabeca(450) });
-  const com = planoDestaques(undefined, PAL, { total: TOTAL, caixa: cabeca(450), pecas });
+  // alto da cabeça em 500: só com frases bastam 600 px (1,2); com peças o alvo é 690 (300 + 360 + 30), e o teto segura em 1,25
+  const so = planoDestaques(['o juiz *reprova*'], PAL, { total: TOTAL, caixa: cabeca(500) });
+  const com = planoDestaques(undefined, PAL, { total: TOTAL, caixa: cabeca(500), pecas });
   assert.deepEqual([so.z, com.z], [1.2, 1.25]);
-  assert.equal(com.pecas[0].y1, Math.round(450 * 1.25 - 30));
+  assert.equal(com.pecas[0].y1, Math.round(500 * 1.25 - 30));
   assert.deepEqual([com.pecas[0].lado, com.pecas[0].s], ['cima', 1]); // o selo (210 px) cabe inteiro em 292 px
-  // rosto grande (600 px, alto da cabeça em 450, queixo em 1200): a aproximação para com o queixo 20 px acima da legenda
-  const grande = planoDestaques(undefined, PAL, { total: TOTAL, caixa: () => [540, 900, 450, 600], pecas });
+  // rosto grande (540 px, alto da cabeça em 525, queixo em 1200): a aproximação para com o queixo 20 px acima da legenda
+  const grande = planoDestaques(undefined, PAL, { total: TOTAL, caixa: () => [540, 930, 450, 540], pecas });
   assert.equal(grande.z, +(Math.floor((1290 / 1200) * 1000) / 1000).toFixed(3));
   assert.ok(1200 * grande.z <= 1290, String(grande.z));
-  assert.equal(grande.pecas[0].y1, Math.round(450 * grande.z - 30));
+  assert.equal(grande.pecas[0].y1, Math.round(525 * grande.z - 30));
   // a selfie comum (alto da cabeça em 110, queixo em 485): o selo encosta 30 px abaixo do queixo, inteiro
   const selfie = planoDestaques(undefined, PAL, { total: TOTAL, caixa: cabeca(110), pecas });
   assert.deepEqual([selfie.z, selfie.abre, selfie.pecas[0].lado, selfie.pecas[0].y1, selfie.pecas[0].s], [1, [], 'baixo', 515 + 210, 1]);
@@ -299,24 +299,24 @@ test('caminho 2: a janela que não cabe inteira em lugar nenhum desce para embai
   const janela = (caixa) => planoDestaques(undefined, PAL, { total: TOTAL, caixa, pecas: [PECAS[6]] }), f0 = (r) => r.faixas.find((f) => /janela/.test(f.nome));
   // cabeça baixa e rosto grande (alto da cabeça em 482, queixo em 1220, como na gravação de prova): acima da cabeça, mesmo
   // aproximando, sobram 239 px; entre o queixo e a legenda, 40; embaixo da legenda, 150. Embaixo do queixo até 1650, 400
-  const r = janela(() => [540, 925, 443, 590]), f = f0(r), leg = r.faixas.find((x) => x.nome === 'a legenda acima da cabeça');
+  const r = janela(() => [540, 949, 443, 542]), f = f0(r), leg = r.faixas.find((x) => x.nome === 'a legenda acima da cabeça');
   assert.deepEqual([f.lado, f.legenda, f.y0, f.y1, f.x1 - f.x0], ['baixo', true, 1250, 1250 + 344, 860]); // inteira, 860 px
   assert.equal(r.z, 1); // nada fica acima da cabeça: o vídeo não aproxima
-  // a caixa da legenda (170 px) vai para o alto da área segura, de 240 a 410, e acaba 20 px ou mais acima da cabeça mais alta
-  assert.deepEqual([f.legendaY, leg.y0, leg.y1], [240, 240, 410]);
-  assert.deepEqual(r.legendaNoAlto, [[f.de, f.ate, 240]]);
-  assert.ok(leg.y0 >= 240 && leg.y1 <= 482 - 20);
+  // a caixa da legenda (170 px) vai para o alto da área segura, de 300 a 470, e acaba 20 px ou mais acima da cabeça mais alta
+  assert.deepEqual([f.legendaY, leg.y0, leg.y1], [300, 300, 470]);
+  assert.deepEqual(r.legendaNoAlto, [[f.de, f.ate, 300]]);
+  assert.ok(leg.y0 >= 300 && leg.y1 <= 542 - 20);
   assert.ok(leg.y1 <= f.y0 && [leg.de, leg.ate].join() === [f.de, f.ate].join(), 'a legenda não sobrepõe a janela');
   // a legenda continua na tela durante a janela (as palavras dela aparecem), só que no alto
   for (const p of PAL.filter((x) => x.ini >= 24.5 && x.ini < 26)) assert.ok(legendaDe(r).some((g) => g.ini <= p.ini && g.sai > p.ini), p.txt);
   // o molde move a caixa da legenda nesses intervalos e a devolve no fim
   const js = readFileSync(new URL('../plugins/editor-chefe/estilos/pecas.js', import.meta.url), 'utf8');
   assert.match(js, /for \(const \[a, b, y\] of noAlto\) \{ tl\.set\(host, \{ y: y - host\.offsetTop \}, a\); tl\.set\(host, \{ y: 0 \}, b\); \}/);
-  // a legenda só sobe com a cabeça em 430 ou abaixo (240 + 170 + 20): rosto de 590 px com o queixo em 1220 e a cabeça em 429
+  // a legenda só sobe com a cabeça em 490 ou abaixo (300 + 170 + 20): rosto de 590 px com o queixo em 1220 e a cabeça em 489
   // ou 430 (o queixo segura a janela embaixo dele)
   const limite = (alto) => janela(() => [540, alto + 0.75 * (1220 - alto) / 1.25, 0.75 * (1220 - alto) / 1.25, (1220 - alto) / 1.25]);
-  assert.equal(f0(limite(430)).legendaY, 240);
-  assert.equal(f0(limite(429)).legendaY, undefined);
+  assert.equal(f0(limite(490)).legendaY, 300);
+  assert.equal(f0(limite(489)).legendaY, undefined);
   // a regra não muda nada quando a janela já cabe: a selfie (entre o queixo e a legenda) e a cabeça baixa com lugar em cima
   for (const caixa of [() => [540, 335, 300, 300], () => [540, 925, 300, 300]]) {
     const x = janela(caixa);

@@ -70,9 +70,9 @@ export const COBERTURA = { pct: 100, buraco: 0.6 }; // meta: toda palavra num ca
 
 // Altura de cada cartão do estilo 8, medida no vídeo pronto: no quadro do meio do cartão (0,4 s depois da entrada), as
 // linhas da faixa de cima (de 228 a 720 px, abaixo da assinatura) com letra, isto é, com 3 pixels ou mais longe do fundo
-// (a mediana da faixa) mais de 40 tons. O bloco vai do título ao filete; 3 linhas de 84 px dão até 326 px de tinta (medido, com a palavra
-// forte em itálico) e 4 linhas, uns 90 px a mais. Reprova cartão com mais de 3 linhas (bloco acima de ALTURA.max) ou fora da faixa de 372 a 748.
-export const ALTURA = { y0: 364, y1: 756, faixa: [372, 748], max: 330 };
+// (a mediana da faixa) mais de 40 tons. O bloco vai do título ao filete; 3 linhas de 70 px dão até uns 270 px de tinta (medido, com a palavra
+// forte em itálico) e 4 linhas, uns 90 px a mais. Reprova cartão com mais de 3 linhas (bloco acima de ALTURA.max) ou fora da faixa de 372 a 688.
+export const ALTURA = { y0: 364, y1: 700, faixa: [372, 688], max: 290 };
 export function bloco(buf, w, h) {
   const v = [...buf].sort((a, b) => a - b), fundo = v[v.length >> 1];
   let topo = -1, fim = -1;

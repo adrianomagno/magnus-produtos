@@ -5,7 +5,7 @@ A versão mais nova fica no alto. Datas no formato ano-mês-dia.
 ## 0.12.0 (2026-12-10)
 
 - **Zona segura do Instagram.** Depois de postado, o cabeçalho do Reels (nos 300 px de cima), o nome e a descrição (a partir de uns 1650 px) e os botões da direita cobriam parte dos cartões, das peças e das assinaturas. Agora nada começa acima de 300 px: a assinatura e os cartões dos estilos de tela dividida (Editorial claro dividido, Painel escuro dividido, Papelaria, Motion dividido, Caso de cliente) foram para baixo desse limite, e as peças e as frases dos Destaques tipográficos, a caixinha no alto e o texto da capa Faixa também.
-- **Cartões um pouco menores nos estilos divididos.** O espaço útil da parte de cima ficou de 300 a 748 px; as letras dos cartões encolheram na medida (por exemplo, 84 para 76 px no Editorial claro dividido e 56 para 46 px no título do Motion dividido). A conferência automática da altura dos cartões usa a faixa nova.
+- **Cartões um pouco menores nos estilos divididos.** O espaço útil da parte de cima ficou de 300 a 748 px; as letras dos cartões encolheram na medida (por exemplo, 84 para 70 px no Editorial claro dividido e 56 para 46 px no título do Motion dividido). A conferência automática da altura dos cartões usa a faixa nova.
 - Regra escrita em `references/catalogo.md` (Zona segura do Instagram) para todo estilo novo.
 
 ## 0.11.1 (2026-11-26)
