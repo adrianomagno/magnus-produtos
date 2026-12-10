@@ -78,3 +78,13 @@ O Magnus lê este catálogo para falar dos estilos e das capas com o dono: mostr
 Se o vídeo tem roteiro escrito (por exemplo, pelo próprio Magnus), o pedido leva o roteiro junto. O Editor Chefe usa o roteiro para escrever certo os nomes, as marcas e os termos da legenda e como primeira fonte das sugestões de gancho de capa e de pergunta da caixinha. A legenda é sempre a fala real: onde o roteiro e a fala divergem, vale a fala.
 
 Tudo o que vier já escolhido no pedido (estilo, capa, gancho, trecho, tipo de vídeo, visual de cor, limpeza de ruído, aproximação no rosto, texto da caixinha ou texto do estilo 10), o Editor Chefe confirma com o dono numa linha antes de começar. Só não confirma o que o próprio dono disse, com as palavras dele, na conversa.
+
+## Zona segura do Instagram (vale para todos os estilos)
+
+Depois de postado, o Instagram põe coisas por cima do vídeo: o cabeçalho ("Reels", "Amigos", a seta de voltar) nos 300 px de cima, o nome do perfil e a descrição a partir de uns 1650 px, e a coluna de botões (curtir, comentar, enviar) à direita, de uns 1000 px para baixo, a partir de x 930. Texto, cartão, peça, assinatura ou capa que ficar nessas áreas some ou fica ilegível no feed.
+
+- **Topo:** nada de texto, cartão, peça ou assinatura acima de 300 px. Nos estilos de tela dividida, a parte de cima do layout (0 a 768 px) tem o fundo inteiro, mas o conteúdo só começa a 296 px.
+- **Rodapé:** nada importante abaixo de 1650 px.
+- **Lado direito:** nada importante à direita de x 930 abaixo de 1000 px. A legenda centralizada respeita isso; peça larga embaixo do queixo, não.
+- **Margem lateral:** pelo menos 64 px das bordas em todo texto.
+- Estilo novo ou peça nova nasce dentro desta zona. O montador e os moldes usam o valor 300 (`PECA.topo`, `DESTAQUE.topo`, `CAIXA_ALTO`); a capa Faixa começa o texto a 316 px.

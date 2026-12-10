@@ -37,7 +37,7 @@
       .capitulo { display: flex; align-items: center; gap: 32px; padding: 14px 46px 14px 40px; max-width: 900px; box-sizing: border-box; }
       .capitulo-num { font-family: var(--cond), sans-serif; font-weight: var(--cond-peso); font-size: 220px; line-height: 0.95; color: var(--linha); }
       .capitulo-titulo { width: 540px; font-family: var(--cond), sans-serif; font-weight: var(--cond-peso); font-size: 80px; line-height: 0.98; color: var(--texto); text-transform: uppercase; text-wrap: balance; }
-      .pilula { position: absolute; left: 90px; top: 240px; height: 64px; display: flex; align-items: center; padding: 0 28px 0 8px;
+      .pilula { position: absolute; left: 90px; top: 300px; height: 64px; display: flex; align-items: center; padding: 0 28px 0 8px;
         background: #fff; border-radius: 32px; box-shadow: 0 10px 24px rgba(0,0,0,.28); opacity: 0; }
       .pilula-num { width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: var(--linha);
         color: var(--sobre-linha); font-family: var(--cond), sans-serif; font-weight: var(--cond-peso); font-size: 32px; }

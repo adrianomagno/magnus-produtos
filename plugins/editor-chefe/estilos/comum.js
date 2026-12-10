@@ -247,13 +247,13 @@
   // Biblioteca de peças (estilo 11), desenhadas para o Editor Chefe: o tamanho de desenho de cada uma (px, antes da escala
   // que o montar.mjs calcula para caber na faixa, acima da cabeça ou embaixo do queixo), o instante de cada movimento depois da entrada (s) e quanto ela
   // fica na tela. O montar.mjs usa estes números no plano (tempo, faixa da conferência e sons, com o pico no quadro do
-  // movimento) e o pecas.js, na animação: os dois leem a mesma tabela. A pílula do capítulo fica no canto, de 240 a 304
+  // movimento) e o pecas.js, na animação: os dois leem a mesma tabela. A pílula do capítulo fica no canto, de 300 a 364
   // px (com as peças embaixo do queixo, logo acima da legenda, na mesma altura delas). Enquanto outra peça ou frase está
   // na faixa, a pílula encolhe para só o número (de 90 a 154 px) e a peça fica com até larguraComPilula de largura,
   // centrada, para não encostar nela. A lista, o esquema e a janela têm a letra 30% maior que na primeira versão (a letra
   // miúda não se lia no celular), e a peça cresceu junto, para a letra não voltar a encolher.
   const PECA = {
-    topo: 240, pilula: [240, 304], larguraComPilula: 772,
+    topo: 300, pilula: [300, 364], larguraComPilula: 772,
     selo: { w: 660, h: 210, pousa: 0.16, fica: 2.2 },
     lista: { w: 860, linha: 84, titulo: 90, borda: 60, escreve: 0.35, fica: 1.6 },
     capitulo: { w: 900, h: 260, grande: 1.7 },

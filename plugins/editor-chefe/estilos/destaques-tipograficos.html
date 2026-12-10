@@ -50,7 +50,7 @@
       const raizCss = document.documentElement.style, em = (x) => `rgb(${x.join(",")})`, K = EC.coresMotion(C);
       raizCss.setProperty("--texto-frase", em(K.TEXTO));
       raizCss.setProperty("--chave", em(K.LINHA));
-      const TOPO = 240;
+      const TOPO = 300;
 
       // Monta depois da fonte (o tamanho da frase depende da medida); monta mesmo se ela não carregar
       Promise.all([document.fonts.load(`800 112px "{{TITULO}}"`), document.fonts.load(`{{PESO_CONDENSADA}} 112px "{{CONDENSADA}}"`)]).catch(() => {}).then(() => {

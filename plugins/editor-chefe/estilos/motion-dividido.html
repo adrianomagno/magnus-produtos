@@ -10,17 +10,17 @@
       :root { --fundo-claro: {{FUNDO_CLARO}}; --fundo-escuro: {{FUNDO_ESCURO}}; --texto: {{TEXTO}}; --destaque: {{DESTAQUE}}; }
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
       #raiz { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{TITULO}}", sans-serif; background: var(--fundo-escuro); color: var(--fundo-claro); }
-      /* Parte de cima (0 a 768, 40% da tela): cabeçalho com a marca no fundo escuro, painel branco de 214 a 738 com o título da ideia e a animação */
-      #cabeca { position: absolute; left: 64px; top: 150px; height: 40px; display: flex; align-items: center; gap: 18px; }
+      /* Parte de cima (0 a 768, 40% da tela): cabeçalho com a marca no fundo escuro, painel branco de 340 a 748 com o título da ideia e a animação */
+      #cabeca { position: absolute; left: 64px; top: 296px; height: 40px; display: flex; align-items: center; gap: 18px; }
       #cabeca-filete { width: 48px; height: 6px; border-radius: 3px; background: var(--filete); }
       #cabeca-nome { font-weight: 800; font-size: 26px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fundo-claro); }
-      #painel { position: absolute; left: 48px; top: 214px; width: 984px; height: 524px; box-sizing: border-box; border-radius: 28px; background: var(--painel); }
+      #painel { position: absolute; left: 48px; top: 340px; width: 984px; height: 408px; box-sizing: border-box; border-radius: 28px; background: var(--painel); }
       #ideias { position: absolute; left: 0; top: 0; width: 1080px; height: 768px; }
       .ideia { position: absolute; inset: 0; opacity: 0; }
-      .ideia-num { position: absolute; right: 64px; top: 150px; height: 40px; line-height: 40px; font-weight: 800; font-size: 26px; letter-spacing: 0.08em; color: var(--num-cabeca); }
-      .ideia-tit { position: absolute; left: 88px; right: 88px; top: 236px; height: 124px; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 56px; line-height: 1.1; letter-spacing: -0.015em; color: var(--texto-painel); }
+      .ideia-num { position: absolute; right: 64px; top: 296px; height: 40px; line-height: 40px; font-weight: 800; font-size: 26px; letter-spacing: 0.08em; color: var(--num-cabeca); }
+      .ideia-tit { position: absolute; left: 88px; right: 88px; top: 348px; height: 104px; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -0.015em; color: var(--texto-painel); }
       .ideia-tit em { font-style: normal; color: var(--linha); }
-      .anim { position: absolute; left: 88px; right: 88px; top: 368px; height: 356px; display: flex; align-items: center; justify-content: center; }
+      .anim { position: absolute; left: 88px; right: 88px; top: 458px; height: 282px; display: flex; align-items: center; justify-content: center; }
       .rot { font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.12; text-align: center; color: var(--texto-painel); overflow-wrap: normal; }
       .caixa-anim { box-sizing: border-box; border: 3px solid var(--linha); border-radius: 22px; background: var(--painel); display: flex; align-items: center; justify-content: center; }
       .caixa-anim.forte { background: var(--forte); }
@@ -31,7 +31,7 @@
       .fila { position: relative; display: flex; align-items: center; width: 100%; height: 100%; }
       /* etapas: caixas lado a lado com número (ou figuras) e seta entre elas */
       .etapa { position: relative; flex: 1 1 0; min-width: 0; height: 240px; padding: 38px 14px 16px; }
-      .etapa.figura { height: 300px; padding: 0 8px; }
+      .etapa.figura { height: 270px; padding: 0 8px; }
       .etapa .rot { width: 100%; }
       .etapa-num { position: absolute; top: -28px; left: calc(50% - 28px); width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--linha); background: var(--painel); color: var(--texto-painel); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; }
       .seta { flex: 0 0 auto; display: block; }
@@ -296,7 +296,7 @@
           const tit = c.titulo && el.appendChild(novo("h2", "ideia-tit", `${id}-tit`));
           const frase = tit && tit.appendChild(novo("span", "", `${id}-tit-texto`)); // um item só no flex: os espaços em volta da *palavra* ficam
           if (tit) EC.fraseNaFala(tl, frase, c.titulo, C, ini, fim, { id: `${id}-tit`, risco: c.risco, entra: EC.ENTRA_TITULO, fundo: [255, 255, 255] }); // cada palavra acende quando é dita
-          if (tit) caber(tit, 124);
+          if (tit) caber(tit, 104);
           const anim = el.appendChild(novo("div", `anim ${c.animacao}`, `${id}-anim`));
           ANIM[c.animacao](anim, c.itens, EC.batidas(PAL, c.itens, ini, fim).map((b) => b.t), id, ini, c.icones);
           tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, ini);

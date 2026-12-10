@@ -74,7 +74,7 @@ const MAX_CHAMADA = 50, MAX_PERGUNTA = 110, CAIXA_TOPO = 920, CAIXA_TOPO_MAX = 1
 // a caixinha caber embaixo do queixo: ela vai para o alto (CAIXA_ALTO), acima do rosto (até 30 px acima da testa, nas
 // amostras mais altas; pode passar sobre o alto do cabelo), mais larga e com letra maior que encolhe até caber; a legenda fica logo abaixo do queixo, com 2 linhas.
 // Sem lugar nem no alto (CAIXA_ALTO_MIN, a menor caixa de 30 px), o montador para, como antes.
-const CAIXA_ALTO = 170, CAIXA_ALTO_MIN = 300, LEGENDA_ALTO = 200, LEGENDA_PISO = 1650;
+const CAIXA_ALTO = 300, CAIXA_ALTO_MIN = 300, LEGENDA_ALTO = 200, LEGENDA_PISO = 1650;
 const LEGENDA_CAIXINHA = "      #legenda { position: absolute; left: 90px; right: 90px; top: 1250px; height: 250px; }";
 const pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(p * b.length))]; };
 
@@ -89,9 +89,9 @@ const MANCHETE_QUEIXO_MAX = 1000;
 const CAPA = {
   faixa: () => `
       #capa { --capa-sai: 0; }
-      #capa-enquadramento { transform: translateY(calc(var(--capa-alt, 550px) * (1 - var(--capa-sai)))); } /* o quadro desce a altura da tarja */
-      #capa-faixa { left: 0; right: 0; top: 0; height: var(--capa-alt, 550px); background: var(--capa-tarja); transform: translateY(calc(-100% * var(--capa-sai))); }
-      #capa-gancho { top: 292px; text-align: center; text-transform: uppercase; color: var(--fundo-claro); letter-spacing: 0.005em; }
+      #capa-enquadramento { transform: translateY(calc(var(--capa-alt, 570px) * (1 - var(--capa-sai)))); } /* o quadro desce a altura da tarja */
+      #capa-faixa { left: 0; right: 0; top: 0; height: var(--capa-alt, 570px); background: var(--capa-tarja); transform: translateY(calc(-100% * var(--capa-sai))); }
+      #capa-gancho { top: 316px; text-align: center; text-transform: uppercase; color: var(--fundo-claro); letter-spacing: 0.005em; }
       .capa-linha { margin: 0 auto; }
       #capa-linha-1 { font-size: 78px; }
       #capa-linha-2 { font-size: 120px; margin-top: 8px; }`,
@@ -305,7 +305,7 @@ function partir(f, pal, maxPal, maxLetras) {
 // como foi gravado. Sem rastro do rosto, a faixa é fixa (topo a topo + padrao). A conferência lê as faixas (D.faixas) e
 // reprova se uma delas cobrir o rosto. alvo: a frase em duas linhas de 112 px no cartão; alvoPecas cresceu com a letra da
 // lista, do esquema e da janela (o esquema e a janela inteiros, a lista de 3 itens sem título).
-const DESTAQUE = { topo: 240, margem: 30, min: 150, alvo: 270, alvoPecas: 360, max: 520, padrao: 400, palavras: [2, 10], letras: 48, fica: 1.5, folga: 0.55, x: [90, 990], escalaMin: 0.55, legenda: 1310, legendaFim: 1480, folgaQueixo: 20, piso: 1650 };
+const DESTAQUE = { topo: 300, margem: 30, min: 150, alvo: 270, alvoPecas: 360, max: 520, padrao: 400, palavras: [2, 10], letras: 48, fica: 1.5, folga: 0.55, x: [90, 990], escalaMin: 0.55, legenda: 1310, legendaFim: 1480, folgaQueixo: 20, piso: 1650 };
 
 // Biblioteca de peças (estilo 11): cada peça do escolhas.json é { "tipo": ..., "fala": "<as palavras da fala em que ela
 // entra>", e os campos do tipo }. Os textos vêm da fala (os itens da lista, as vagas do esquema, o título do capítulo); a

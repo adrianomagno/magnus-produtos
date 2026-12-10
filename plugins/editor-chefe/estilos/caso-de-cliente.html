@@ -13,15 +13,15 @@
       /* Parte de cima (0 a 768, 40% da tela): fundo claro com um toque da cor de destaque no canto, a assinatura no alto e,
          na ordem, o gancho, a identidade de quem fala e os cartões, cada um ocupando a largura toda (sem enfeite fixo) */
       #topo { position: absolute; left: 0; top: 0; width: 1080px; height: 768px; background: radial-gradient(ellipse 70% 60% at 100% 0%, color-mix(in srgb, var(--destaque) 14%, transparent), transparent 70%); }
-      #cabeca { position: absolute; left: 80px; right: 80px; top: 150px; height: 40px; display: flex; align-items: center; }
+      #cabeca { position: absolute; left: 80px; right: 80px; top: 296px; height: 40px; display: flex; align-items: center; }
       #cabeca-texto { font-family: "{{CORPO}}", sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cabeca); }
-      #gancho { position: absolute; left: 80px; right: 80px; top: 230px; height: 400px; display: flex; align-items: center; }
+      #gancho { position: absolute; left: 80px; right: 80px; top: 350px; height: 392px; display: flex; align-items: center; }
       #gancho-texto { margin: 0; font-weight: 800; font-size: calc(var(--k, 1) * 108px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--tinta); }
       #gancho-texto em { display: inline-block; font-style: normal; color: var(--linha); }
-      #identidade { position: absolute; left: 80px; right: 80px; top: 250px; height: 380px; display: flex; flex-direction: column; justify-content: center; gap: 18px; opacity: 0; }
+      #identidade { position: absolute; left: 80px; right: 80px; top: 350px; height: 392px; display: flex; flex-direction: column; justify-content: center; gap: 18px; opacity: 0; }
       #identidade-rotulo { font-family: "{{CORPO}}", sans-serif; font-weight: 400; font-size: 34px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--linha); }
       #identidade-frase { font-weight: 800; font-size: calc(var(--k, 1) * 84px); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; color: var(--tinta); }
-      #cartoes { position: absolute; left: 0; top: 214px; width: 1080px; height: 520px; }
+      #cartoes { position: absolute; left: 0; top: 344px; width: 1080px; height: 404px; }
       .cartao { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 64px; opacity: 0; }
       .folha {
         position: relative; width: 952px; box-sizing: border-box; padding: 56px 64px 60px; border-radius: 34px; background: var(--papel);
@@ -96,7 +96,7 @@
         // Gancho: a frase do problema, por cima do trecho repetido no começo; está na tela desde o quadro 0 (é a capa do Reel)
         const g = document.getElementById("gancho-texto");
         forte(g, D.gancho.texto, "gancho-forte");
-        caber(g, 390);
+        caber(g, 380);
         const gf = document.getElementById("gancho-forte");
         if (gf) EC.destacar(tl, gf, Math.min(0.6, D.gancho.ate / 3), { aparece: false, pico: 1.1 });
         tl.to("#gancho", { opacity: 0, y: -20, duration: 0.27, ease: "power2.in" }, D.gancho.ate - 0.27);
@@ -127,7 +127,7 @@
             const texto = li.appendChild(novo("span", "item-texto", `${id}-item-${k + 1}-texto`, txt));
             return { li, m, texto, traco: risco ? texto.appendChild(novo("span", "risco", `${id}-item-${k + 1}-risco`)) : marcaSvg(m, `${id}-item-${k + 1}-check`, "M5 12.5l4.5 4.5L19 7.5", em(P.PAINEL)) };
           });
-          caber(folha, 510, 0.55);
+          caber(folha, 396, 0.5);
           tl.set(el, { opacity: 1 }, ini);
           // a folha sobe com overshoot de 10%; o título acompanha 3 quadros depois (follow-through)
           tl.fromTo(folha, { opacity: 0, y: 50, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: EC.MOV.pula }, ini);
